@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "//": "The repo root is the Python pipeline, so Vercel's zero-config detection finds requirements.txt and tries to build a Python function. These explicit commands point it at the React app in web/ instead, so the deploy works even when the project's Root Directory is left at the default. If Root Directory IS set to 'web', Vercel reads web/vercel.json instead and this file is ignored.",
+  "framework": null,
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    { "source": "/console", "destination": "/console.html" },
+    { "source": "/((?!assets/|media/|console\\.html|favicon\\.svg).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/media/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
