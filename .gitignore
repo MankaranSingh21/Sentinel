@@ -1,0 +1,38 @@
+# ── Python ────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+
+# ── Model weights (ultralytics downloads these on first run) ──────────
+*.pt
+
+# ── Footage ───────────────────────────────────────────────────────────
+# Source clips are ~400 MB and openly licensed; fetch them with
+# `bash data/fetch_footage.sh` instead of committing them.
+data/*.webm
+data/*.ogv
+data/*.mp4
+
+# ── Pipeline video output ─────────────────────────────────────────────
+# Annotated renders run to ~100 MB each. The CSV logs beside them ARE
+# committed — they are the evidence every figure on the site is read from.
+outputs/**/*.mp4
+outputs/**/*.avi
+
+# ── Superseded single-file mockups ────────────────────────────────────
+# The React app in web/ replaces these; the live console survives as
+# web/public/console.html.
+mockup/
+
+# ── Node ──────────────────────────────────────────────────────────────
+node_modules/
+dist/
+.vite/
+*.local
+
+# ── Editors / tooling ─────────────────────────────────────────────────
+.vscode/
+.idea/
+.vercel

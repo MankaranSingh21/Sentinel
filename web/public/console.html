@@ -1,0 +1,1457 @@
+<title>Sentinel Traffic Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ─── tokens ─────────────────────────────────────────────────────────────
+   Single-theme by intent: this is an operations console, and a light-mode
+   control room would undermine the whole read. Every colour is painted
+   explicitly so the page never borrows the host's ground.            */
+:root{
+  --ground:#070A11;
+  --panel:#0C111A;
+  --panel-2:#101827;
+  --panel-3:#16203212;
+  --line:#1B2434;
+  --line-hi:#2B3A52;
+  --text:#CBD5E5;
+  --text-dim:#7A88A1;
+  --text-faint:#48546C;
+
+  --accent:#FFA62B;        /* sodium vapour — brand + chrome only        */
+  --veh:#4CC9F0;
+  --ped:#B5E853;
+  --cyc:#C77DFF;
+  --crit:#FF2D55;          /* reserved: conflict events only             */
+  --ok:#3DDC97;
+
+  --sp:4px;
+  --r:3px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Saira","Helvetica Neue",Arial,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--text);
+  font-family:var(--sans);
+  font-weight:400;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* ambient field: faint grid + corner bloom, sits under everything */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 12% -10%, #FFA62B0E, transparent 70%),
+    radial-gradient(760px 480px at 96% 108%, #4CC9F00C, transparent 70%),
+    repeating-linear-gradient(0deg, #FFFFFF04 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg,#FFFFFF04 0 1px, transparent 1px 44px);
+}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ─── type primitives ──────────────────────────────────────────────── */
+.eyebrow{
+  font-size:9.5px;font-weight:600;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--text-faint);font-family:var(--sans);
+}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ─── shell ────────────────────────────────────────────────────────── */
+.shell{position:relative;z-index:1;max-width:1680px;margin:0 auto;padding:16px 20px 26px}
+
+/* ─── header ───────────────────────────────────────────────────────── */
+.rail{
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  padding:11px 16px;background:linear-gradient(180deg,#101827,#0A0F19);
+  border:1px solid var(--line);border-radius:var(--r);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.sigil{width:26px;height:26px;flex:none;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-name{
+  font-size:16.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:#EAF1FB;
+}
+.brand-name em{font-style:normal;color:var(--accent)}
+.brand-sub{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--text-faint);font-weight:500}
+
+.feeds{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+.feed{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.05em;
+  padding:6px 11px;background:#0A0F19;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:var(--r);cursor:pointer;
+  transition:color .16s,border-color .16s,background .16s;
+}
+.feed:hover{color:var(--text);border-color:var(--line-hi)}
+.feed[aria-pressed="true"]{
+  color:var(--ground);background:var(--accent);border-color:var(--accent);font-weight:700;
+}
+.clock{display:flex;align-items:center;gap:14px}
+.clock-t{font-family:var(--mono);font-size:19px;font-weight:500;color:#EAF1FB;letter-spacing:.02em}
+.clock-d{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-faint)}
+.live{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ok)}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:beat 1.9s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:1;box-shadow:0 0 0 0 #3DDC9755}50%{opacity:.45;box-shadow:0 0 0 5px #3DDC9700}}
+
+/* ─── pipeline strip ───────────────────────────────────────────────── */
+.pipe{
+  display:flex;align-items:stretch;gap:0;margin-top:10px;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;
+}
+.stage{
+  flex:1 1 0;min-width:0;padding:9px 13px;position:relative;
+  display:flex;flex-direction:column;gap:3px;
+  border-right:1px solid var(--line);
+}
+.stage:last-child{border-right:0}
+.stage-h{display:flex;align-items:center;gap:7px}
+.stage-i{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none;
+  animation:flow 2.4s ease-in-out infinite}
+.stage:nth-child(2) .stage-i{animation-delay:.18s}
+.stage:nth-child(3) .stage-i{animation-delay:.36s}
+.stage:nth-child(4) .stage-i{animation-delay:.54s}
+.stage:nth-child(5) .stage-i{animation-delay:.72s}
+.stage:nth-child(6) .stage-i{animation-delay:.9s}
+@keyframes flow{0%,100%{opacity:.22;transform:scale(1)}45%{opacity:1;transform:scale(1.5)}}
+.stage-n{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim)}
+.stage-v{font-family:var(--mono);font-size:13px;font-weight:500;color:#EAF1FB;letter-spacing:-.01em}
+.stage-c{font-size:9px;letter-spacing:.08em;color:var(--text-faint);text-transform:uppercase}
+
+/* ─── main grid ────────────────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:12px;margin-top:12px;align-items:start}
+@media (max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* ─── panels ───────────────────────────────────────────────────────── */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);position:relative}
+.panel-h{
+  display:flex;align-items:center;gap:9px;padding:9px 13px;
+  border-bottom:1px solid var(--line);background:#0A0F19;
+}
+.panel-h h2{
+  margin:0;font-size:10.5px;font-weight:600;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.panel-h .tag{
+  margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  color:var(--text-faint);
+}
+.panel-b{padding:13px}
+
+/* ─── viewport ─────────────────────────────────────────────────────── */
+.view{position:relative;background:#04070C;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.view canvas{display:block;width:100%;aspect-ratio:16/9;height:auto}
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx.scan{
+  background:repeating-linear-gradient(180deg,#00000000 0 2px,#0000001f 2px 4px);
+  mix-blend-mode:multiply;opacity:.75;
+}
+.fx.vig{background:radial-gradient(120% 88% at 50% 46%,transparent 42%,#04070Cc9 100%)}
+.fx.sweep{
+  background:linear-gradient(180deg,transparent 0%,#4CC9F00A 44%,#4CC9F022 50%,#4CC9F00A 56%,transparent 100%);
+  height:26%;animation:sweep 7.5s linear infinite;
+}
+@keyframes sweep{0%{transform:translateY(-30%)}100%{transform:translateY(400%)}}
+
+.osd{position:absolute;inset:0;pointer-events:none;font-family:var(--mono);font-size:10px;letter-spacing:.09em}
+.osd > div{position:absolute;display:flex;align-items:center;gap:7px}
+.osd .tl{top:11px;left:13px;color:#DCE6F5}
+.osd .tr{top:11px;right:13px;color:#DCE6F5;text-align:right}
+.osd .bl{bottom:11px;left:13px;color:#8FA0B8}
+.osd .br{bottom:11px;right:13px;color:#8FA0B8}
+.rec{display:flex;align-items:center;gap:6px;color:var(--crit);font-weight:700}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--crit);animation:beat 1.5s ease-in-out infinite}
+.osd .chip{background:#04070Cb0;padding:2px 7px;border:1px solid #ffffff14;border-radius:2px}
+
+/* HUD corner brackets */
+.bracket{position:absolute;width:22px;height:22px;border:1.5px solid var(--accent);opacity:.5}
+.bracket.a{top:7px;left:8px;border-right:0;border-bottom:0}
+.bracket.b{top:7px;right:8px;border-left:0;border-bottom:0}
+.bracket.c{bottom:7px;left:8px;border-right:0;border-top:0}
+.bracket.d{bottom:7px;right:8px;border-left:0;border-top:0}
+
+/* conflict flash */
+.alarm{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 0 2px var(--crit), inset 0 0 90px #FF2D5540;
+}
+.alarm.on{animation:alarm 1s ease-out}
+@keyframes alarm{0%{opacity:1}100%{opacity:0}}
+.alarm-txt{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.34em;
+  color:var(--crit);text-shadow:0 0 22px #FF2D55aa;opacity:0;white-space:nowrap;
+}
+.alarm.on .alarm-txt{animation:alarmT 1s ease-out}
+@keyframes alarmT{0%{opacity:0;letter-spacing:.6em}22%{opacity:1}100%{opacity:0;letter-spacing:.34em}}
+
+/* ─── control dock ─────────────────────────────────────────────────── */
+.dock{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.dock-g{display:flex;flex-direction:column;gap:7px}
+.dock-g > .eyebrow{padding-left:1px}
+.btns{display:flex;gap:5px;flex-wrap:wrap}
+.btn{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.09em;
+  padding:6px 10px;background:#0A0F19;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:var(--r);cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.btn:hover{color:var(--text);border-color:var(--line-hi)}
+.btn[aria-pressed="true"]{background:#16223A;color:#EAF1FB;border-color:var(--line-hi)}
+.btn.primary[aria-pressed="true"]{background:var(--accent);color:var(--ground);border-color:var(--accent);font-weight:700}
+.btn .sw{display:inline-block;width:6px;height:6px;border-radius:1px;margin-right:6px;background:currentColor;opacity:.45}
+.btn[aria-pressed="true"] .sw{opacity:1}
+
+.sliders{display:flex;flex-direction:column;gap:9px;min-width:238px;flex:1}
+.slider label{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.slider .lb{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text-dim)}
+.slider .vl{margin-left:auto;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--line-hi);
+  border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--ground);cursor:pointer;
+  box-shadow:0 0 0 1px var(--accent);
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;background:var(--accent);
+  border:2px solid var(--ground);cursor:pointer;box-shadow:0 0 0 1px var(--accent);
+}
+
+/* ─── risk gauge ───────────────────────────────────────────────────── */
+.risk{display:flex;align-items:center;gap:16px}
+.risk svg{flex:none}
+.risk-r{display:flex;flex-direction:column;gap:5px;min-width:0}
+.risk-v{font-family:var(--mono);font-size:34px;font-weight:700;line-height:.9;color:#EAF1FB;letter-spacing:-.03em}
+.risk-s{font-size:10px;letter-spacing:.17em;text-transform:uppercase;font-weight:600}
+.risk-n{font-size:11px;color:var(--text-dim);line-height:1.35}
+
+/* ─── detection matrix ─────────────────────────────────────────────── */
+.cat{display:flex;flex-direction:column;gap:11px}
+.cat-r{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.cat-k{display:flex;align-items:center;gap:8px;min-width:104px}
+.cat-k i{width:8px;height:8px;border-radius:1px;flex:none;box-shadow:0 0 9px currentColor}
+.cat-k span{font-size:11px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--text-dim)}
+.cat-bar{height:5px;background:#0A0F19;border-radius:2px;overflow:hidden;border:1px solid var(--line)}
+.cat-bar i{display:block;height:100%;transition:width .34s cubic-bezier(.22,1,.36,1)}
+.cat-v{font-family:var(--mono);font-size:20px;font-weight:700;min-width:34px;text-align:right;color:#EAF1FB;line-height:1}
+.cat-avg{font-family:var(--mono);font-size:9.5px;color:var(--text-faint);text-align:right;letter-spacing:.04em}
+
+/* ─── zones ────────────────────────────────────────────────────────── */
+.zn{display:flex;flex-direction:column;gap:12px}
+.zn-r{display:flex;flex-direction:column;gap:5px}
+.zn-h{display:flex;align-items:baseline;gap:8px}
+.zn-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-dim)}
+.zn-t{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;color:#EAF1FB}
+.zn-b{display:flex;height:16px;gap:2px;background:#0A0F19;border:1px solid var(--line);border-radius:2px;padding:2px;overflow:hidden}
+.zn-b i{display:block;border-radius:1px;transition:width .34s cubic-bezier(.22,1,.36,1);min-width:0}
+.zn-e{flex:1;background:repeating-linear-gradient(135deg,#141C2B 0 4px,#0F1622 4px 8px);border-radius:1px}
+
+/* ─── conflict log ─────────────────────────────────────────────────── */
+.log{display:flex;flex-direction:column;gap:0;max-height:274px;overflow-y:auto;scrollbar-width:thin}
+.log::-webkit-scrollbar{width:5px}
+.log::-webkit-scrollbar-thumb{background:var(--line-hi);border-radius:3px}
+.log-e{
+  display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;
+  padding:9px 13px;border-bottom:1px solid var(--line);
+  animation:slotIn .34s cubic-bezier(.22,1,.36,1);
+}
+@keyframes slotIn{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:none}}
+.log-t{font-family:var(--mono);font-size:10.5px;color:var(--text-faint);letter-spacing:.02em}
+.log-p{font-family:var(--mono);font-size:11.5px;color:#EAF1FB;letter-spacing:.02em}
+.log-p b{font-weight:700}
+.log-sev{
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.13em;
+  padding:2px 6px;border-radius:2px;white-space:nowrap;
+}
+.sev-crit{background:#FF2D5520;color:var(--crit);border:1px solid #FF2D5548}
+.sev-warn{background:#FFA62B1c;color:var(--accent);border:1px solid #FFA62B44}
+.log-m{grid-column:2/4;display:flex;gap:13px;font-family:var(--mono);font-size:9.5px;color:var(--text-dim)}
+.log-m span b{color:var(--text);font-weight:500}
+.log-empty{padding:30px 13px;text-align:center;color:var(--text-faint);font-family:var(--mono);font-size:10.5px;letter-spacing:.09em}
+
+/* ─── timeline ─────────────────────────────────────────────────────── */
+.tl-wrap{position:relative}
+.tl-wrap canvas{display:block;width:100%;height:112px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:1px;margin-right:6px}
+.legend span{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-faint);font-weight:600}
+
+/* ─── telemetry footer ─────────────────────────────────────────────── */
+.tele{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:12px;
+}
+.tm{background:var(--panel);padding:10px 13px;display:flex;flex-direction:column;gap:2px}
+.tm-k{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--text-faint);font-weight:600}
+.tm-v{font-family:var(--mono);font-size:15px;font-weight:500;color:#EAF1FB;letter-spacing:-.01em}
+.tm-v small{font-size:9.5px;color:var(--text-dim);font-weight:400;margin-left:2px}
+
+.foot{
+  margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--panel);display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+}
+.foot p{margin:0;font-size:11px;color:var(--text-dim);max-width:70ch;line-height:1.55}
+.foot p b{color:var(--text);font-weight:500}
+.foot .eyebrow{flex:none}
+
+/* ─── boot ─────────────────────────────────────────────────────────── */
+.boot{
+  position:fixed;inset:0;z-index:99;background:var(--ground);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;cursor:pointer;
+}
+.boot-in{width:min(430px,84vw);display:flex;flex-direction:column;gap:6px}
+.boot-l{display:flex;gap:11px;opacity:0;animation:bootL .3s ease-out forwards}
+.boot-l .ok{color:var(--ok)}
+.boot-l .k{color:var(--text-dim);flex:1}
+@keyframes bootL{to{opacity:1}}
+.boot-bar{height:2px;background:var(--line);margin-top:12px;overflow:hidden;border-radius:2px}
+.boot-bar i{display:block;height:100%;width:0;background:var(--accent);animation:bootB 1.9s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes bootB{to{width:100%}}
+.boot-hint{margin-top:9px;font-size:9.5px;letter-spacing:.16em;color:var(--text-faint);text-align:center}
+.boot.gone{opacity:0;pointer-events:none;transition:opacity .45s ease}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .fx.sweep{display:none}
+}
+</style>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-in" id="bootIn"></div>
+</div>
+
+<div class="shell">
+
+  <!-- ═══ header ═══════════════════════════════════════════════════ -->
+  <header class="rail">
+    <div class="brand">
+      <svg class="sigil" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 3 8v9c0 7.4 5.3 12.4 13 15 7.7-2.6 13-7.6 13-15V8L16 2Z"
+              fill="none" stroke="#FFA62B" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="16" cy="15" r="4.4" fill="none" stroke="#4CC9F0" stroke-width="1.4"/>
+        <circle cx="16" cy="15" r="1.5" fill="#FFA62B"/>
+        <path d="M16 4.4v3.2M16 22.6v3.2M6.6 15h3.2M22.2 15h3.2" stroke="#4CC9F0" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-txt">
+        <div class="brand-name">Sen<em>ti</em>nel</div>
+        <div class="brand-sub">Urban Conflict Detection Grid</div>
+      </div>
+    </div>
+
+    <div class="feeds" role="group" aria-label="Camera feed">
+      <button class="feed" data-feed="0" aria-pressed="true">CAM‑04 RING RD</button>
+      <button class="feed" data-feed="1" aria-pressed="false">CAM‑11 CAMPUS GT</button>
+      <button class="feed" data-feed="2" aria-pressed="false">CAM‑22 MARKET X</button>
+    </div>
+
+    <div class="clock">
+      <div class="live"><i></i>LIVE</div>
+      <div>
+        <div class="clock-t num" id="clk">00:00:00</div>
+        <div class="clock-d" id="clkD">—</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ pipeline ═════════════════════════════════════════════════ -->
+  <div class="pipe" aria-label="Processing pipeline">
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Ingest</span></div>
+      <div class="stage-v num" id="pIngest">1920×1080</div>
+      <div class="stage-c">H.264 · 30 fps</div>
+    </div>
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Detect</span></div>
+      <div class="stage-v num" id="pDetect">—</div>
+      <div class="stage-c">YOLOv8n · COCO</div>
+    </div>
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Track</span></div>
+      <div class="stage-v num" id="pTrack">—</div>
+      <div class="stage-c">ByteTrack · persistent ID</div>
+    </div>
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Zone</span></div>
+      <div class="stage-v num" id="pZone">—</div>
+      <div class="stage-c">Polygon ROI · centroid</div>
+    </div>
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Conflict</span></div>
+      <div class="stage-v num" id="pConf">—</div>
+      <div class="stage-c">Scoped to carriageway</div>
+    </div>
+    <div class="stage">
+      <div class="stage-h"><i class="stage-i"></i><span class="stage-n">Log</span></div>
+      <div class="stage-v num" id="pLog">—</div>
+      <div class="stage-c">CSV · event stream</div>
+    </div>
+  </div>
+
+  <!-- ═══ main ═════════════════════════════════════════════════════ -->
+  <div class="grid">
+
+    <!-- ── left column ── -->
+    <div class="col">
+
+      <div class="view" id="view">
+        <canvas id="cv" aria-label="Live annotated camera feed with tracked objects and conflict overlays"></canvas>
+        <div class="fx sweep"></div>
+        <div class="fx scan"></div>
+        <div class="fx vig"></div>
+        <span class="bracket a"></span><span class="bracket b"></span>
+        <span class="bracket c"></span><span class="bracket d"></span>
+        <div class="osd">
+          <div class="tl"><span class="rec"><i></i>REC</span><span class="chip" id="osdCam">CAM‑04</span></div>
+          <div class="tr"><span class="chip num" id="osdTc">00:00:00:00</span></div>
+          <div class="bl"><span class="chip" id="osdMode">TRACKING · 3 OVERLAYS</span><span class="chip" id="osdPhase">SIGNAL —</span></div>
+          <div class="br"><span class="chip num" id="osdInf">infer 21.4 ms</span></div>
+        </div>
+        <div class="alarm" id="alarm"><div class="alarm-txt">CONFLICT DETECTED</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2>Operator Controls</h2>
+          <span class="tag">config.yaml · live override</span>
+        </div>
+        <div class="panel-b dock">
+          <div class="dock-g">
+            <div class="eyebrow">Transport</div>
+            <div class="btns">
+              <button class="btn primary" id="bPlay" aria-pressed="true">▮▮ PAUSE</button>
+              <button class="btn" data-speed="1" aria-pressed="true">1×</button>
+              <button class="btn" data-speed="2" aria-pressed="false">2×</button>
+              <button class="btn" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+
+          <div class="dock-g">
+            <div class="eyebrow">Overlays</div>
+            <div class="btns">
+              <button class="btn" data-ov="boxes"  aria-pressed="true"><i class="sw"></i>BOXES</button>
+              <button class="btn" data-ov="ids"    aria-pressed="true"><i class="sw"></i>TRACK ID</button>
+              <button class="btn" data-ov="trails" aria-pressed="true"><i class="sw"></i>TRAILS</button>
+              <button class="btn" data-ov="zones"  aria-pressed="true"><i class="sw"></i>ZONES</button>
+              <button class="btn" data-ov="vectors" aria-pressed="false"><i class="sw"></i>VECTORS</button>
+            </div>
+          </div>
+
+          <div class="sliders">
+            <div class="eyebrow">Conflict thresholds</div>
+            <div class="slider">
+              <label for="sD">
+                <span class="lb">distance_threshold_px</span>
+                <span class="vl num" id="vD">80 px</span>
+              </label>
+              <input type="range" id="sD" min="40" max="260" step="5" value="80">
+            </div>
+            <div class="slider">
+              <label for="sT">
+                <span class="lb">ttc_threshold_seconds</span>
+                <span class="vl num" id="vT">1.4 s</span>
+              </label>
+              <input type="range" id="sT" min="0.4" max="4" step="0.1" value="1.4">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2>Density Timeline</h2>
+          <div class="legend">
+            <span><i style="background:#4CC9F0"></i>Vehicle</span>
+            <span><i style="background:#B5E853"></i>Pedestrian</span>
+            <span><i style="background:#C77DFF"></i>Cyclist</span>
+          </div>
+        </div>
+        <div class="panel-b tl-wrap"><canvas id="tl" aria-label="Density over the last 90 seconds"></canvas></div>
+      </div>
+
+    </div>
+
+    <!-- ── right rail ── -->
+    <div class="col">
+
+      <div class="panel">
+        <div class="panel-h"><h2>Risk Index</h2><span class="tag">composite</span></div>
+        <div class="panel-b risk">
+          <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+            <circle cx="48" cy="48" r="39" fill="none" stroke="#1B2434" stroke-width="7"/>
+            <circle id="gArc" cx="48" cy="48" r="39" fill="none" stroke="#3DDC97" stroke-width="7"
+                    stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245"
+                    transform="rotate(-90 48 48)" style="transition:stroke-dashoffset .4s ease,stroke .4s ease"/>
+            <circle cx="48" cy="48" r="30" fill="none" stroke="#1B2434" stroke-width="1" stroke-dasharray="2 5"/>
+          </svg>
+          <div class="risk-r">
+            <div class="risk-v num" id="riskV">00</div>
+            <div class="risk-s" id="riskS" style="color:#3DDC97">Nominal</div>
+            <div class="risk-n" id="riskN">No vehicle–VRU pair inside threshold.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>Detection Matrix</h2><span class="tag" id="dmTag">0 tracks</span></div>
+        <div class="panel-b cat">
+          <div class="cat-r">
+            <div class="cat-k"><i style="background:#4CC9F0;color:#4CC9F0"></i><span>Vehicle</span></div>
+            <div class="cat-bar"><i id="bV" style="background:#4CC9F0;width:0%"></i></div>
+            <div><div class="cat-v num" id="cV">0</div><div class="cat-avg" id="aV">avg 0.0</div></div>
+          </div>
+          <div class="cat-r">
+            <div class="cat-k"><i style="background:#B5E853;color:#B5E853"></i><span>Pedestrian</span></div>
+            <div class="cat-bar"><i id="bP" style="background:#B5E853;width:0%"></i></div>
+            <div><div class="cat-v num" id="cP">0</div><div class="cat-avg" id="aP">avg 0.0</div></div>
+          </div>
+          <div class="cat-r">
+            <div class="cat-k"><i style="background:#C77DFF;color:#C77DFF"></i><span>Cyclist</span></div>
+            <div class="cat-bar"><i id="bC" style="background:#C77DFF;width:0%"></i></div>
+            <div><div class="cat-v num" id="cC">0</div><div class="cat-avg" id="aC">avg 0.0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>Zone Occupancy</h2><span class="tag">ground point ∈ polygon</span></div>
+        <div class="panel-b zn" id="zn"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2>Conflict Log</h2>
+          <span class="tag" id="logTag">near_miss_log.csv</span>
+        </div>
+        <div class="log" id="log"><div class="log-empty">AWAITING EVENTS…</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ telemetry ════════════════════════════════════════════════ -->
+  <div class="tele">
+    <div class="tm"><div class="tm-k">Throughput</div><div class="tm-v num" id="tFps">0<small>fps</small></div></div>
+    <div class="tm"><div class="tm-k">Frames</div><div class="tm-v num" id="tFrame">0</div></div>
+    <div class="tm"><div class="tm-k">Uptime</div><div class="tm-v num" id="tUp">00:00</div></div>
+    <div class="tm"><div class="tm-k">Active tracks</div><div class="tm-v num" id="tTracks">0</div></div>
+    <div class="tm"><div class="tm-k">IDs issued</div><div class="tm-v num" id="tIds">0</div></div>
+    <div class="tm"><div class="tm-k">Conflicts</div><div class="tm-v num" id="tEv" style="color:#FF2D55">0</div></div>
+    <div class="tm"><div class="tm-k">Device</div><div class="tm-v num">CPU<small>x86</small></div></div>
+  </div>
+
+  <div class="foot">
+    <span class="eyebrow">Method</span>
+    <p>Every vehicle track is checked pairwise against every pedestrian and cyclist track. The console measures
+      <b>centroid distance</b>, projects <b>relative velocity</b> onto the line joining the pair to get closing speed, and
+      derives <b>TTC = distance ÷ closing speed</b>. An event fires only when distance and TTC both fall under threshold,
+      with a per-pair cooldown so one encounter logs once. Distances are measured in <b>image pixels</b>, so the same real
+      gap covers fewer pixels far up the road — thresholds are calibrated per camera, and the engine is therefore
+      <b>scoped to the carriageway and crosswalk</b> rather than the whole visible scene. A <b>minimum vehicle speed</b>
+      gate suppresses the largest false-positive class: pedestrians walking past traffic already stopped at the signal,
+      where relative velocity is non-zero but no collision is possible.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ══ boot sequence ══════════════════════════════════════════════════ */
+const BOOT = [
+  ["ONLINE","sentinel core v2.4.1"],
+  ["OK","cuda unavailable — cpu inference path"],
+  ["OK","yolov8n.pt · 6.2 MB · 80 classes"],
+  ["OK","bytetrack · buffer 30 · match 0.80"],
+  ["OK","3 polygon zones registered"],
+  ["ARMED","conflict engine · ttc 1.4 s / 80 px"],
+];
+(function boot(){
+  const el = $("boot"), inner = $("bootIn");
+  if (RM){ el.classList.add("gone"); setTimeout(()=>el.remove(),100); return; }
+  BOOT.forEach((l,i)=>{
+    const d = document.createElement("div");
+    d.className = "boot-l"; d.style.animationDelay = (i*0.2+0.1)+"s";
+    d.innerHTML = `<span class="ok">[${l[0]}]</span><span class="k">${l[1]}</span>`;
+    inner.appendChild(d);
+  });
+  const bar = document.createElement("div");
+  bar.className = "boot-bar"; bar.innerHTML = "<i></i>"; inner.appendChild(bar);
+  const hint = document.createElement("div");
+  hint.className = "boot-hint"; hint.textContent = "CLICK TO SKIP"; inner.appendChild(hint);
+  const kill = () => { el.classList.add("gone"); setTimeout(()=>el.remove(),500); };
+  el.addEventListener("click", kill);
+  setTimeout(kill, 2350);
+})();
+
+/* ══ world / camera ═════════════════════════════════════════════════
+   Pinhole projection onto a ground plane. Screen geometry — and every
+   distance the conflict engine measures — therefore carries real
+   perspective foreshortening, exactly like the pipeline's pixel math. */
+const FPS = 30, STEP = 1/FPS;
+const FOC = 550, CAMH = 4.0, ZNEAR = 3.0;
+
+const cv = $("cv"), ctx = cv.getContext("2d", { alpha:false });
+let W = 960, H = 540, DPR = 1;
+
+function resize(){
+  const r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  buildSky();
+}
+const horizon = () => H*0.205;
+const SC = () => W/960;                       // keep world scale view-independent
+
+function proj(x, z){
+  const depth = Math.max(z + ZNEAR, 0.7);
+  const s = FOC/depth * SC();
+  return { x: W/2 + x*s, y: horizon() + CAMH*s, s, depth };
+}
+
+/* ══ feeds ══════════════════════════════════════════════════════════ */
+const FEEDS = [
+  { cam:"CAM‑04", name:"RING ROAD JUNCTION", res:"1920×1080",
+    rate:{vehicle:0.55, pedestrian:0.40, cyclist:0.15}, conflict:9.5, sky:"#0B1220", seed:7 },
+  { cam:"CAM‑11", name:"CAMPUS GATE",        res:"1600×1200",
+    rate:{vehicle:0.30, pedestrian:0.66, cyclist:0.26}, conflict:8.0, sky:"#0A1018", seed:23 },
+  { cam:"CAM‑22", name:"MARKET CROSSING",    res:"2560×1440",
+    rate:{vehicle:0.80, pedestrian:0.78, cyclist:0.19}, conflict:6.0, sky:"#120E18", seed:41 },
+];
+
+/* ══ zones (world polygons; projected each frame) ═══════════════════ */
+const ZONES = [
+  { name:"CARRIAGEWAY", pts:[[-5.2,3],[5.2,3],[5.2,30],[-5.2,30]] },
+  { name:"CROSSWALK",   pts:[[-6.4,10.6],[6.4,10.6],[6.4,14.8],[-6.4,14.8]] },
+  { name:"FOOTPATH‑E",  pts:[[5.6,3],[9.4,3],[9.4,42],[5.6,42]] },
+];
+
+/* ══ state ══════════════════════════════════════════════════════════ */
+const S = {
+  running:true, speed:1, feed:0,
+  t:0, frame:0, ids:0, agents:[], pending:[],
+  events:[], nEvents:0, cooldown:new Map(), active:[],
+  ov:{ boxes:true, ids:true, trails:true, zones:true, vectors:false },
+  th:{ dist:80, ttc:1.4 },
+  hist:[], acc:0, lastSec:-1, risk:0, riskInfo:null,
+  avg:{vehicle:[],pedestrian:[],cyclist:[]},
+  fps:0, infer:21.4,
+};
+const COOLDOWN_FRAMES = 120;
+const MIN_VEH_PX_PER_FRAME = 2.0;
+
+/* Signalised junction. Phasing is what keeps ordinary traffic safe, so
+   with it in place the conflict engine goes quiet on lawful movement and
+   only speaks up when someone crosses against the signal — which is what
+   a near-miss detector is actually for. */
+const SIG = { cycle:30, green:17, amber:2 };
+const STOPZ = 16.2;
+function signal(){
+  const p = S.t % SIG.cycle;
+  return p < SIG.green ? "green" : p < SIG.green + SIG.amber ? "amber" : "red";
+}
+const COL = { vehicle:"#4CC9F0", pedestrian:"#B5E853", cyclist:"#C77DFF" };
+const ABBR = { vehicle:"VEH", pedestrian:"PED", cyclist:"CYC" };
+
+/* deterministic PRNG so a feed always renders the same city */
+function rng(seed){ let s = seed>>>0; return () => (s = (s*1664525+1013904223)>>>0)/4294967296; }
+const rand = (a,b) => a + Math.random()*(b-a);
+
+/* ══ skyline ════════════════════════════════════════════════════════ */
+let sky = [];
+function buildSky(){
+  const r = rng(FEEDS[S.feed].seed), out = [];
+  let x = -40;
+  while (x < W+40){
+    const w = 26 + r()*74, h = 22 + r()*104;
+    const win = [];
+    for (let i=0;i<Math.floor(h/13);i++)
+      for (let j=0;j<Math.floor(w/13);j++)
+        if (r() > 0.62) win.push([j*13+5, i*13+6]);
+    out.push({x, w, h, win});
+    x += w + 3 + r()*14;
+  }
+  sky = out;
+}
+
+/* ══ agents ═════════════════════════════════════════════════════════ */
+const SPEC = {
+  vehicle:    { wm:1.85, hm:1.58, spd:[8,14] },
+  pedestrian: { wm:0.62, hm:1.76, spd:[1.1,1.7] },
+  cyclist:    { wm:0.74, hm:1.82, spd:[3.6,6.2] },
+};
+
+function spawn(kind, o = {}){
+  const sp = SPEC[kind];
+  const a = {
+    id: ++S.ids, kind, wm:sp.wm, hm:sp.hm,
+    x:0, z:0, vx:0, vz:0, hist:[], born:S.t, scripted:!!o.scripted,
+  };
+  const speed = o.speed ?? rand(sp.spd[0], sp.spd[1]);
+
+  if (kind === "pedestrian"){
+    a.crossing = o.crossing ?? (o.scripted ? true : Math.random() < 0.3);
+    if (a.crossing){
+      const dir = o.dir ?? (Math.random() < .5 ? 1 : -1);
+      a.x = o.x ?? (dir > 0 ? -8.6 : 8.6);
+      a.z = o.z ?? rand(11.2, 14.2);
+      a.vx = dir*speed; a.vz = 0;
+    } else {                                   // strolling the footpath
+      const side = Math.random() < .5 ? -1 : 1;
+      const up = Math.random() < .5;
+      a.x = side*rand(6.2, 8.8);
+      a.z = up ? 1.4 : 30;
+      a.vx = 0; a.vz = up ? speed : -speed;
+      a.maxZ = 31;
+    }
+  } else {
+    const toward = o.toward ?? (Math.random() < .55);       // toward camera
+    const lane = kind === "cyclist" ? (toward ? -4.7 : 4.7) : (toward ? -2.15 : 2.15);
+    a.x = o.x ?? lane + rand(-.2,.2);
+    a.z = o.z ?? (toward ? 76 : 1.6);
+    a.vz = toward ? -speed : speed; a.vx = 0; a.base = speed;
+  }
+  S.agents.push(a);
+  return a;
+}
+
+/* the director stages a genuine conflict on a cadence, so a demo never
+   depends on luck: a vehicle and a crossing pedestrian are timed to
+   arrive at the same stretch of crosswalk together.                   */
+let nextConflict = 4;
+function director(){
+  if (S.t < nextConflict) return;
+  // stage it early in a green phase, so the vehicle has a clear run and the
+  // pedestrian is the one crossing against the signal
+  const phase = S.t % SIG.cycle;
+  if (phase > SIG.green - 7) return;
+  nextConflict = S.t + FEEDS[S.feed].conflict + rand(-1.4, 2.2);
+
+  const vSpd = rand(10, 13.5);
+  const veh  = spawn("vehicle", { toward:true, z:56, speed:vSpd, scripted:true });
+  const meet = rand(11.6, 13.6);
+  const tVeh = (56 - meet)/vSpd;
+
+  const vru  = Math.random() < .78 ? "pedestrian" : "cyclist";
+  const pSpd = vru === "pedestrian" ? rand(1.25,1.6) : rand(3.8,5);
+  const dir  = veh.x < 0 ? 1 : -1;
+  const from = dir > 0 ? -8.4 : 8.4;
+  const tVru = Math.abs(veh.x - from)/pSpd;
+
+  S.pending.push({
+    at: S.t + Math.max(0, tVeh - tVru),
+    fn: () => spawn(vru, { dir, x:from, z:meet, speed:pSpd, scripted:true }),
+  });
+}
+
+/* ══ geometry ═══════════════════════════════════════════════════════ */
+function boxOf(a){
+  const p = proj(a.x, a.z);
+  const w = a.wm*p.s, h = a.hm*p.s;
+  return { x1:p.x-w/2, y1:p.y-h, x2:p.x+w/2, y2:p.y, w, h, gx:p.x, gy:p.y,
+           cx:p.x, cy:p.y-h/2, s:p.s, depth:p.depth };
+}
+/* velocity over a 5-frame baseline — the smoothing near_miss.py uses */
+function vel(a){
+  const n = a.hist.length;
+  if (n < 2) return [0,0];
+  const i = Math.max(0, n-5), q = a.hist[i], p = a.hist[n-1], dt = n-1-i;
+  return dt <= 0 ? [0,0] : [(p[0]-q[0])/dt, (p[1]-q[1])/dt];
+}
+function inPoly(pt, poly){
+  let hit = false;
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const [xi,yi] = poly[i], [xj,yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) &&
+        pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+/* ══ conflict engine — the pipeline's algorithm, verbatim ═══════════ */
+const SCOPE = ["CARRIAGEWAY","CROSSWALK"];
+function scopePolys(){
+  return ZONES.filter(z => SCOPE.includes(z.name))
+              .map(z => z.pts.map(([x,zz]) => { const p = proj(x,zz); return [p.x,p.y]; }));
+}
+
+function conflicts(){
+  const veh = [], vru = [], polys = scopePolys();
+  for (const a of S.agents){
+    const b = boxOf(a); a.box = b;
+    a.inScope = polys.some(poly => inPoly([b.gx,b.gy], poly));
+    if (!a.inScope) continue;
+    (a.kind === "vehicle" ? veh : vru).push(a);
+  }
+  let best = 0, bestInfo = null;
+  const fired = [];
+
+  for (const v of veh){
+    const pv = [v.box.cx, v.box.cy], vv = vel(v);
+    // A stationary vehicle is not a collision threat. Without this gate a
+    // pedestrian walking past cars queued at a red light registers as
+    // "closing" — relative velocity is non-zero even though the vehicle
+    // cannot move. This is the single largest false-positive class here.
+    if (Math.hypot(vv[0], vv[1]) < MIN_VEH_PX_PER_FRAME) continue;
+    for (const p of vru){
+      const pp = [p.box.cx, p.box.cy];
+      const dx = pp[0]-pv[0], dy = pp[1]-pv[1];
+      const d = Math.hypot(dx, dy);
+      if (d > S.th.dist) continue;
+
+      const ux = dx/d, uy = dy/d, pvv = vel(p);
+      const closing = -((pvv[0]-vv[0])*ux + (pvv[1]-vv[1])*uy);   // px / frame
+      if (closing <= 0) continue;
+      const ttc = (d/closing)/FPS;
+
+      const r = Math.min(1, (1 - d/S.th.dist)*0.45 + (1 - Math.min(ttc,4)/4)*0.55);
+      if (r > best){ best = r; bestInfo = { v, p, d, ttc }; }
+
+      if (ttc > S.th.ttc) continue;
+      const key = v.id+"·"+p.id, last = S.cooldown.get(key);
+      if (last != null && S.frame-last < COOLDOWN_FRAMES) continue;
+      S.cooldown.set(key, S.frame);
+      fired.push({ v, p, d, ttc, closing });
+    }
+  }
+  S.risk = S.risk + (best*100 - S.risk)*0.16;
+  S.riskInfo = bestInfo;
+  return fired;
+}
+
+/* ══ simulation step ════════════════════════════════════════════════ */
+function step(){
+  S.t += STEP; S.frame++;
+  const sig = signal();
+  director();
+
+  for (let i=S.pending.length-1; i>=0; i--)
+    if (S.t >= S.pending[i].at){ S.pending[i].fn(); S.pending.splice(i,1); }
+
+  const f = FEEDS[S.feed];
+  for (const k in f.rate){
+    if (Math.random() >= f.rate[k]*STEP) continue;
+    if (k === "vehicle" && sig !== "green" && Math.random() < .5) continue;
+    spawn(k, k === "vehicle" && sig !== "green" ? { toward:true } : {});
+  }
+
+  for (const a of S.agents){
+    // lawful pedestrians step off the kerb only on their phase
+    if (a.crossing && !a.scripted)
+      a.waiting = Math.abs(a.x) > 5.3 && sig !== "red";
+
+    // approaching traffic: stop line, then car-following
+    if (a.kind !== "pedestrian" && a.vz < 0 && !a.scripted){
+      let target = -a.base;
+      if (sig !== "green" && a.z > STOPZ)
+        target = -Math.min(a.base, Math.max(0, (a.z-STOPZ)*0.85));
+      let ahead = null;
+      for (const o of S.agents)
+        if (o !== a && o.kind !== "pedestrian" && o.vz < 0 &&
+            Math.abs(o.x-a.x) < 1.6 && o.z < a.z && (!ahead || o.z > ahead.z)) ahead = o;
+      if (ahead) target = Math.max(target, -Math.max(0, (a.z-ahead.z-5.6)*0.85));
+      a.vz += (target - a.vz)*0.14;
+    }
+
+    if (!a.waiting){ a.x += a.vx*STEP; a.z += a.vz*STEP; }
+    const b = boxOf(a);
+    a.hist.push([b.cx, b.cy]);
+    if (a.hist.length > 26) a.hist.shift();
+  }
+  S.agents = S.agents.filter(a =>
+    a.z > 0.6 && a.z < (a.maxZ ?? 82) && Math.abs(a.x) < 11);
+
+  for (const e of conflicts()) logEvent(e);
+
+  S.active = S.agents.map(a => ({ ...a, box:boxOf(a) }));
+
+  const sec = Math.floor(S.t);
+  if (sec !== S.lastSec){
+    S.lastSec = sec;
+    const c = counts();
+    S.hist.push(c); if (S.hist.length > 90) S.hist.shift();
+    for (const k in c){ S.avg[k].push(c[k]); if (S.avg[k].length > 60) S.avg[k].shift(); }
+  }
+}
+function counts(){
+  const c = { vehicle:0, pedestrian:0, cyclist:0 };
+  for (const a of S.agents) c[a.kind]++;
+  return c;
+}
+
+/* ══ event log ══════════════════════════════════════════════════════ */
+const logEl = $("log");
+function logEvent(e){
+  S.nEvents++;
+  const sev = e.ttc < S.th.ttc*0.55 ? "crit" : "warn";
+  const tc  = fmtClock(S.t);
+  if (S.events.length === 0) logEl.innerHTML = "";
+  S.events.unshift(e);
+
+  const row = document.createElement("div");
+  row.className = "log-e";
+  row.innerHTML =
+    `<div class="log-t">${tc}</div>
+     <div class="log-p"><b style="color:${COL.vehicle}">VEH·${String(e.v.id).padStart(4,"0")}</b>
+        <span style="color:#48546C"> ⟷ </span>
+        <b style="color:${COL[e.p.kind]}">${ABBR[e.p.kind]}·${String(e.p.id).padStart(4,"0")}</b></div>
+     <div class="log-sev sev-${sev}">${sev === "crit" ? "CRITICAL" : "CAUTION"}</div>
+     <div class="log-m">
+       <span>d <b>${e.d.toFixed(0)} px</b></span>
+       <span>ttc <b>${e.ttc.toFixed(2)} s</b></span>
+       <span>closing <b>${e.closing.toFixed(1)} px/f</b></span>
+     </div>`;
+  logEl.prepend(row);
+  while (logEl.children.length > 26) logEl.lastChild.remove();
+
+  const al = $("alarm");
+  al.classList.remove("on"); void al.offsetWidth; al.classList.add("on");
+  e.until = S.frame + 46;
+}
+
+/* ══ drawing ════════════════════════════════════════════════════════ */
+function road(){
+  const f = FEEDS[S.feed], hz = horizon();
+
+  // sky + skyline
+  const g = ctx.createLinearGradient(0,0,0,hz);
+  g.addColorStop(0, f.sky); g.addColorStop(1, "#1A2436");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,hz+1);
+  for (const b of sky){
+    ctx.fillStyle = "#070B12";
+    ctx.fillRect(b.x, hz-b.h, b.w, b.h);
+    ctx.fillStyle = "#FFA62B";
+    for (const [wx,wy] of b.win){
+      ctx.globalAlpha = 0.10 + ((wx*7+wy*13) % 5)*0.045;
+      ctx.fillRect(b.x+wx, hz-b.h+wy, 2.5, 3.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // horizon haze
+  const hg = ctx.createLinearGradient(0,hz-30,0,hz+16);
+  hg.addColorStop(0,"#FFA62B00"); hg.addColorStop(.7,"#FFA62B14"); hg.addColorStop(1,"#FFA62B00");
+  ctx.fillStyle = hg; ctx.fillRect(0,hz-30,W,46);
+
+  // ground
+  const gg = ctx.createLinearGradient(0,hz,0,H);
+  gg.addColorStop(0,"#0D1219"); gg.addColorStop(1,"#171C24");
+  ctx.fillStyle = gg; ctx.fillRect(0,hz,W,H-hz);
+
+  const quad = (x1,z1,x2,z2,fill) => {
+    const a = proj(x1,z1), b = proj(x2,z1), c = proj(x2,z2), d = proj(x1,z2);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+    ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+  };
+
+  quad(-5.2,0.8, 5.2,80, "#22262E");                 // carriageway
+  quad(-5.9,0.8,-5.2,80, "#2C313A"); quad(5.2,0.8,5.9,80,"#2C313A");   // kerbs
+  quad(-9.6,0.8,-5.9,80,"#1D222B"); quad(5.9,0.8,9.6,80,"#1D222B");    // footpaths
+  quad(-5.15,0.8,-3.75,80,"#262B33"); quad(3.75,0.8,5.15,80,"#262B33");// bike lanes
+
+  // edge + centre lines
+  quad(-5.05,0.8,-4.92,80,"#5C6472"); quad(4.92,0.8,5.05,80,"#5C6472");
+  for (let z=1; z<78; z+=6) quad(-0.09,z,0.09,z+3.2,"#8C9099");
+
+  // crosswalk
+  for (let x=-6.1; x<6.1; x+=1.05) quad(x,10.8,x+0.62,14.6,"#C9CFD8");
+
+  // stop bar
+  quad(-5.05,15.5,-0.25,15.95,"#9AA2AE");
+
+  // street lamps + sodium bloom
+  for (const z of [7,14,24,38,56,74]) for (const sx of [-6.6,6.6]){
+    const p = proj(sx,z), top = p.y - 8.4*p.s;
+    ctx.strokeStyle = "#3A424F"; ctx.lineWidth = Math.max(1, 0.18*p.s);
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x, top); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x, top); ctx.lineTo(p.x - Math.sign(sx)*1.5*p.s, top); ctx.stroke();
+    const lx = p.x - Math.sign(sx)*1.5*p.s;
+    const gl = ctx.createRadialGradient(lx, top, 0, lx, top, 4.6*p.s);
+    gl.addColorStop(0,"#FFA62B66"); gl.addColorStop(.35,"#FFA62B22"); gl.addColorStop(1,"#FFA62B00");
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lx, top, 4.6*p.s, 0, 7); ctx.fill();
+    ctx.fillStyle = "#FFD79A"; ctx.beginPath(); ctx.arc(lx, top, Math.max(1,0.2*p.s), 0, 7); ctx.fill();
+  }
+}
+
+function drawSignal(){
+  const sig = signal();
+  const pole = proj(5.75, STOPZ), s = pole.s;
+  const top = pole.y - 6.2*s;
+  ctx.strokeStyle = "#2E3642"; ctx.lineWidth = Math.max(1.2, 0.2*s);
+  ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, top); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pole.x, top); ctx.lineTo(pole.x - 2.4*s, top); ctx.stroke();
+
+  const hx = pole.x - 2.4*s, hw = 0.62*s, hh = 1.75*s;
+  ctx.fillStyle = "#0B0F16";
+  rrect(hx-hw/2, top, hw, hh, Math.min(3,0.1*s)); ctx.fill();
+  ctx.strokeStyle = "#2E3642"; ctx.lineWidth = 1; ctx.stroke();
+
+  const lamps = [["red","#FF3B30"],["amber","#FFB020"],["green","#3DDC97"]];
+  const r = hw*0.3;
+  lamps.forEach(([name,col], i) => {
+    const cy = top + hh*(0.22 + i*0.28);
+    const on = name === sig;
+    if (on){
+      const gl = ctx.createRadialGradient(hx, cy, 0, hx, cy, r*7);
+      gl.addColorStop(0, col+"99"); gl.addColorStop(1, col+"00");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(hx, cy, r*7, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = on ? col : "#161C26";
+    ctx.beginPath(); ctx.arc(hx, cy, r, 0, 7); ctx.fill();
+  });
+}
+
+function drawZones(){
+  if (!S.ov.zones) return;
+  ctx.lineWidth = 1.4;
+  for (const z of ZONES){
+    const pts = z.pts.map(([x,zz]) => proj(x,zz));
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = "#FFA62B0C"; ctx.fill();
+    ctx.strokeStyle = "#FFA62B88"; ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+    // vertex ticks
+    ctx.fillStyle = "#FFA62B";
+    for (const p of pts){ ctx.fillRect(p.x-2, p.y-2, 4, 4); }
+    const near = pts.reduce((m,p) => p.y > m.y ? p : m, pts[0]);
+    ctx.font = "600 9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+    const lw = ctx.measureText(z.name).width;
+    const lx = Math.max(6, Math.min(W-lw-10, near.x + 8));
+    const ly = Math.min(H-8, near.y - 7);
+    ctx.fillStyle = "#04070Cc0"; ctx.fillRect(lx-4, ly-10, lw+8, 13);
+    ctx.fillStyle = "#FFA62B"; ctx.fillText(z.name, lx, ly);
+  }
+}
+
+function drawAgent(a){
+  const b = a.box, s = b.s, c = COL[a.kind];
+
+  // ground shadow
+  ctx.fillStyle = "#00000055"; ctx.beginPath();
+  ctx.ellipse(b.gx, b.gy, b.w*0.56, b.w*0.19, 0, 0, 7); ctx.fill();
+  if (a.kind !== "vehicle"){
+    const gl = ctx.createRadialGradient(b.gx, b.gy, 0, b.gx, b.gy, b.w*1.5);
+    gl.addColorStop(0, c+"3a"); gl.addColorStop(1, c+"00");
+    ctx.fillStyle = gl; ctx.beginPath();
+    ctx.ellipse(b.gx, b.gy, b.w*1.5, b.w*0.5, 0, 0, 7); ctx.fill();
+  }
+
+  if (a.kind === "vehicle"){
+    const approaching = a.vz < 0;
+    const bw = b.w, bh = b.h, x = b.gx, y = b.gy;
+    // body
+    ctx.fillStyle = "#2C3646";
+    rrect(x-bw/2, y-bh*0.72, bw, bh*0.72, Math.min(3, 0.1*s)); ctx.fill();
+    // cabin
+    ctx.fillStyle = "#1B2430";
+    rrect(x-bw*0.36, y-bh, bw*0.72, bh*0.36, Math.min(3,0.09*s)); ctx.fill();
+    // windscreen sheen
+    ctx.fillStyle = "#4A5D74"; ctx.globalAlpha = .5;
+    rrect(x-bw*0.31, y-bh*0.96, bw*0.62, bh*0.2, 1); ctx.fill(); ctx.globalAlpha = 1;
+    // lamps
+    const ly = y-bh*0.22, lr = Math.max(1.1, 0.11*s);
+    const lc = approaching ? "#FFE9C4" : "#FF4438";
+    for (const sx of [-bw*0.33, bw*0.33]){
+      const gl = ctx.createRadialGradient(x+sx, ly, 0, x+sx, ly, lr*7);
+      gl.addColorStop(0, approaching ? "#FFE9C4bb" : "#FF443888");
+      gl.addColorStop(1, "#00000000");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x+sx, ly, lr*7, 0, 7); ctx.fill();
+      ctx.fillStyle = lc; ctx.beginPath(); ctx.arc(x+sx, ly, lr, 0, 7); ctx.fill();
+    }
+  } else if (a.kind === "cyclist"){
+    const x = b.gx, y = b.gy, bh = b.h, bw = b.w, lw = Math.max(0.9, 0.045*s);
+    const wr = bh*0.15;
+    ctx.strokeStyle = "#39424F"; ctx.lineWidth = lw;
+    for (const sx of [-bw*0.38, bw*0.38]){
+      ctx.beginPath(); ctx.arc(x+sx, y-wr, wr, 0, 7); ctx.stroke();
+    }
+    ctx.beginPath();                                  // frame
+    ctx.moveTo(x-bw*0.38, y-wr); ctx.lineTo(x, y-bh*0.42);
+    ctx.lineTo(x+bw*0.38, y-wr); ctx.moveTo(x, y-bh*0.42); ctx.lineTo(x+bw*0.1, y-bh*0.5);
+    ctx.stroke();
+    ctx.fillStyle = "#141A24";                        // rider, leaning forward
+    rrect(x-bw*0.2, y-bh*0.8, bw*0.4, bh*0.4, Math.min(2,0.05*s)); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+bw*0.08, y-bh*0.88, bh*0.11, 0, 7); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = Math.max(0.8, 0.032*s); ctx.globalAlpha = .9;
+    rrect(x-bw*0.2, y-bh*0.8, bw*0.4, bh*0.4, Math.min(2,0.05*s)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x+bw*0.08, y-bh*0.88, bh*0.11, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else {
+    const x = b.gx, y = b.gy, bh = b.h, bw = b.w, lw = Math.max(0.8, 0.03*s);
+    const gait = a.waiting ? bw*0.16 : Math.sin(S.t*7.5 + a.id)*bw*0.26;    // legs swing as they walk
+    ctx.strokeStyle = "#141A24"; ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(1.4, bw*0.2);
+    ctx.beginPath();
+    ctx.moveTo(x, y-bh*0.44); ctx.lineTo(x+gait, y);
+    ctx.moveTo(x, y-bh*0.44); ctx.lineTo(x-gait, y);
+    ctx.stroke();
+    ctx.fillStyle = "#141A24";                        // torso + head
+    rrect(x-bw*0.28, y-bh*0.8, bw*0.56, bh*0.4, Math.min(2.5,0.06*s)); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y-bh*0.88, bh*0.1, 0, 7); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.globalAlpha = .92;
+    rrect(x-bw*0.28, y-bh*0.8, bw*0.56, bh*0.4, Math.min(2.5,0.06*s)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y-bh*0.88, bh*0.1, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineCap = "butt";
+  }
+
+  // trail
+  if (S.ov.trails && a.hist.length > 3){
+    ctx.lineWidth = 1.4; ctx.strokeStyle = c;
+    for (let i=1;i<a.hist.length;i++){
+      ctx.globalAlpha = (i/a.hist.length)*0.42;
+      ctx.beginPath(); ctx.moveTo(a.hist[i-1][0], a.hist[i-1][1]);
+      ctx.lineTo(a.hist[i][0], a.hist[i][1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // detection box — HUD corner brackets rather than a plain rectangle
+  if (S.ov.boxes){
+    const k = Math.min(b.w, b.h)*0.28;
+    ctx.strokeStyle = c; ctx.globalAlpha = .17; ctx.lineWidth = 1;
+    ctx.strokeRect(b.x1, b.y1, b.w, b.h);
+    ctx.globalAlpha = .95; ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1+k); ctx.lineTo(b.x1, b.y1); ctx.lineTo(b.x1+k, b.y1);
+    ctx.moveTo(b.x2-k, b.y1); ctx.lineTo(b.x2, b.y1); ctx.lineTo(b.x2, b.y1+k);
+    ctx.moveTo(b.x1, b.y2-k); ctx.lineTo(b.x1, b.y2); ctx.lineTo(b.x1+k, b.y2);
+    ctx.moveTo(b.x2-k, b.y2); ctx.lineTo(b.x2, b.y2); ctx.lineTo(b.x2, b.y2-k);
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+
+  // id chip
+  if (S.ov.ids && b.h > 17){
+    const t = `${ABBR[a.kind]}·${String(a.id).padStart(4,"0")}`;
+    ctx.font = "500 9px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+    const tw = ctx.measureText(t).width + 9;
+    const ly = placeLabel(b.x1, b.y1-13, tw, 12);
+    if (ly !== null){
+      ctx.fillStyle = "#04070Cd8"; ctx.fillRect(b.x1, ly, tw, 12);
+      ctx.fillStyle = c; ctx.fillRect(b.x1, ly, 2, 12);
+      ctx.fillText(t, b.x1+6, ly+9);
+    }
+  }
+
+  // velocity vector
+  if (S.ov.vectors){
+    const [vx,vy] = vel(a);
+    if (Math.hypot(vx,vy) > 0.4){
+      const k = 7;
+      ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.globalAlpha = .9;
+      ctx.beginPath(); ctx.moveTo(b.cx, b.cy); ctx.lineTo(b.cx+vx*k, b.cy+vy*k); ctx.stroke();
+      const ang = Math.atan2(vy,vx);
+      ctx.beginPath();
+      ctx.moveTo(b.cx+vx*k, b.cy+vy*k);
+      ctx.lineTo(b.cx+vx*k - 6*Math.cos(ang-0.45), b.cy+vy*k - 6*Math.sin(ang-0.45));
+      ctx.lineTo(b.cx+vx*k - 6*Math.cos(ang+0.45), b.cy+vy*k - 6*Math.sin(ang+0.45));
+      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+let placed = [];
+function placeLabel(x, y, w, h){
+  for (let k=0; k<4; k++){
+    const ty = y - k*(h+2);
+    const hit = placed.some(r => x < r.x+r.w+2 && x+w+2 > r.x && ty < r.y+r.h+1 && ty+h+1 > r.y);
+    if (!hit){ placed.push({x, y:ty, w, h}); return ty; }
+  }
+  return null;
+}
+
+function rrect(x,y,w,h,r){
+  r = Math.max(0, Math.min(r, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+const liveConflicts = () => S.events.filter(e => e.until && S.frame < e.until);
+function pairPts(e){
+  const a = S.agents.find(x => x.id === e.v.id), b = S.agents.find(x => x.id === e.p.id);
+  return [a ? boxOf(a) : e.v.box, b ? boxOf(b) : e.p.box];
+}
+
+/* Captions reserve their slot before any track chip is placed, so a
+   conflict is never the label that gets pushed away or dropped. */
+function drawConflictLabels(){
+  ctx.font = "700 10px 'JetBrains Mono', monospace";
+  for (const e of liveConflicts()){
+    const [pa,pb] = pairPts(e);
+    const mx = (pa.cx+pb.cx)/2, my = (pa.cy+pb.cy)/2;
+    const tw = ctx.measureText(`NEAR MISS  ${e.d.toFixed(0)}px / ${e.ttc.toFixed(2)}s`).width + 11;
+    e._lx = mx+13;
+    e._ly = placeLabel(mx+13, my-20, tw, 15) ?? my-20;
+    e._lw = tw;
+  }
+}
+
+function drawConflicts(){
+  const live = liveConflicts();
+  for (const e of live){
+    const [pa,pb] = pairPts(e);
+    const pulse = 0.55 + 0.45*Math.sin(S.frame*0.42);
+
+    ctx.strokeStyle = "#04070C"; ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.moveTo(pa.cx,pa.cy); ctx.lineTo(pb.cx,pb.cy); ctx.stroke();
+    ctx.strokeStyle = "#FF2D55"; ctx.globalAlpha = pulse; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(pa.cx,pa.cy); ctx.lineTo(pb.cx,pb.cy); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    for (const p of [pa,pb]){
+      ctx.strokeStyle = "#04070C"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(p.cx,p.cy,11,0,7); ctx.stroke();
+      ctx.strokeStyle = "#FF2D55"; ctx.globalAlpha = pulse; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.cx,p.cy,11,0,7); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#FF2D55"; ctx.beginPath(); ctx.arc(p.cx,p.cy,2.6,0,7); ctx.fill();
+    }
+
+    const t = `NEAR MISS  ${e.d.toFixed(0)}px / ${e.ttc.toFixed(2)}s`;
+    ctx.font = "700 10px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+    ctx.fillStyle = "#04070Ce8"; ctx.fillRect(e._lx, e._ly, e._lw, 15);
+    ctx.strokeStyle = "#FF2D55"; ctx.lineWidth = 1; ctx.strokeRect(e._lx, e._ly, e._lw, 15);
+    ctx.fillStyle = "#FF2D55"; ctx.fillText(t, e._lx+5, e._ly+11);
+  }
+}
+
+function drawTargeting(){
+  // subtle reticle on the highest-risk pair, even before it trips
+  const i = S.riskInfo;
+  if (!i || S.risk < 22) return;
+  const b = boxOf(i.p);
+  ctx.strokeStyle = "#FFA62B"; ctx.globalAlpha = .55; ctx.lineWidth = 1;
+  ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.arc(b.cx, b.cy, 17 + Math.sin(S.frame*0.1)*2, 0, 7); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+
+function render(){
+  ctx.fillStyle = "#04070C"; ctx.fillRect(0,0,W,H);
+  road();
+  drawSignal();
+  drawZones();
+  placed = [];
+  const sorted = [...S.agents].sort((a,b) => b.z - a.z);
+  for (const a of sorted){ a.box = boxOf(a); }
+  drawConflictLabels();                    // claim label space first
+  for (const a of sorted) drawAgent(a);
+  drawTargeting();
+  drawConflicts();
+}
+
+/* ══ timeline chart ═════════════════════════════════════════════════ */
+const tl = $("tl"), tctx = tl.getContext("2d");
+function drawTL(){
+  const r = tl.getBoundingClientRect(); if (!r.width) return;
+  const d = Math.min(devicePixelRatio||1,2);
+  tl.width = r.width*d; tl.height = r.height*d;
+  tctx.setTransform(d,0,0,d,0,0);
+  const w = r.width, h = r.height;
+
+  tctx.fillStyle = "#0A0F19"; tctx.fillRect(0,0,w,h);
+  const peak = Math.max(6, ...S.hist.map(c => c.vehicle+c.pedestrian+c.cyclist));
+
+  tctx.strokeStyle = "#1B2434"; tctx.lineWidth = 1;
+  for (let i=0;i<=4;i++){
+    const y = Math.round(h - (i/4)*h) + .5;
+    tctx.beginPath(); tctx.moveTo(0,y); tctx.lineTo(w,y); tctx.stroke();
+    tctx.fillStyle = "#48546C"; tctx.font = "9px 'JetBrains Mono', monospace"; tctx.textAlign = "left";
+    if (i) tctx.fillText(Math.round(peak*i/4), 4, y-3);
+  }
+  if (S.hist.length < 2) return;
+
+  const N = 90, dx = w/(N-1), base = [];
+  for (let i=0;i<S.hist.length;i++) base.push(h);
+  const series = [["vehicle","#4CC9F0"],["pedestrian","#B5E853"],["cyclist","#C77DFF"]];
+
+  for (const [k,c] of series){
+    tctx.beginPath();
+    const off = N - S.hist.length;
+    for (let i=0;i<S.hist.length;i++){
+      const x = (off+i)*dx, y = base[i] - (S.hist[i][k]/peak)*h;
+      i ? tctx.lineTo(x,y) : tctx.moveTo(x,y);
+    }
+    for (let i=S.hist.length-1;i>=0;i--) tctx.lineTo((off+i)*dx, base[i]);
+    tctx.closePath();
+    tctx.fillStyle = c+"2e"; tctx.fill();
+
+    tctx.beginPath();
+    for (let i=0;i<S.hist.length;i++){
+      const x = (off+i)*dx, y = base[i] - (S.hist[i][k]/peak)*h;
+      i ? tctx.lineTo(x,y) : tctx.moveTo(x,y);
+      base[i] = y;
+    }
+    tctx.strokeStyle = c; tctx.lineWidth = 1.6; tctx.stroke();
+  }
+  // emphasised endpoint
+  const lx = w - 1, ly = base[base.length-1];
+  tctx.fillStyle = "#FFA62B"; tctx.beginPath(); tctx.arc(lx, ly, 2.6, 0, 7); tctx.fill();
+}
+
+/* ══ HUD binding ════════════════════════════════════════════════════ */
+function fmtClock(t){
+  const s = Math.floor(t)%60, m = Math.floor(t/60)%60, h = Math.floor(t/3600)%24;
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+const avgOf = k => S.avg[k].length ? S.avg[k].reduce((a,b)=>a+b,0)/S.avg[k].length : 0;
+
+const znEl = $("zn");
+ZONES.forEach(z => {
+  const d = document.createElement("div");
+  d.className = "zn-r";
+  d.innerHTML = `<div class="zn-h"><span class="zn-n">${z.name}</span><span class="zn-t num" data-t="${z.name}">0</span></div>
+                 <div class="zn-b" data-b="${z.name}"></div>`;
+  znEl.appendChild(d);
+});
+
+function syncHUD(){
+  const c = counts(), tot = c.vehicle+c.pedestrian+c.cyclist;
+  const f = FEEDS[S.feed];
+
+  $("clk").textContent = fmtClock(S.t);
+  $("clkD").textContent = f.name;
+  $("osdCam").textContent = f.cam;
+  $("osdTc").textContent = fmtClock(S.t)+":"+String(S.frame%FPS).padStart(2,"0");
+  const sg = signal();
+  $("osdMode").innerHTML = `TRACKING · ${Object.values(S.ov).filter(Boolean).length} OVERLAYS`;
+  const sgc = sg === "green" ? "#3DDC97" : sg === "amber" ? "#FFB020" : "#FF3B30";
+  $("osdPhase").innerHTML = `<span style="color:${sgc}">●</span> SIGNAL ${sg.toUpperCase()}`;
+  $("osdInf").textContent = `infer ${S.infer.toFixed(1)} ms`;
+  $("pIngest").textContent = f.res;
+  $("pDetect").textContent = S.infer.toFixed(1)+" ms";
+  $("pTrack").textContent = tot+" active";
+  $("pZone").textContent = ZONES.length+" ROI";
+  $("pConf").textContent = S.th.ttc.toFixed(1)+"s / "+S.th.dist+"px";
+  $("pLog").textContent = S.nEvents+" rows";
+
+  const peak = Math.max(8, ...S.hist.map(x=>Math.max(x.vehicle,x.pedestrian,x.cyclist)));
+  const map = { vehicle:["cV","bV","aV"], pedestrian:["cP","bP","aP"], cyclist:["cC","bC","aC"] };
+  for (const k in map){
+    const [ci,bi,ai] = map[k];
+    $(ci).textContent = c[k];
+    $(bi).style.width = Math.min(100, (c[k]/peak)*100)+"%";
+    $(ai).textContent = "avg "+avgOf(k).toFixed(1);
+  }
+  $("dmTag").textContent = tot+" tracks";
+
+  // zones
+  for (const z of ZONES){
+    const poly = z.pts.map(([x,zz]) => { const p = proj(x,zz); return [p.x,p.y]; });
+    const zc = { vehicle:0, pedestrian:0, cyclist:0 };
+    for (const a of S.agents){ const b = a.box || boxOf(a); if (inPoly([b.gx,b.gy], poly)) zc[a.kind]++; }
+    const t = zc.vehicle+zc.pedestrian+zc.cyclist;
+    znEl.querySelector(`[data-t="${z.name}"]`).textContent = t;
+    const bar = znEl.querySelector(`[data-b="${z.name}"]`);
+    const cap = Math.max(t, 8);
+    bar.innerHTML = t === 0 ? `<i class="zn-e" style="flex:1"></i>`
+      : Object.keys(zc).map(k => zc[k] ? `<i style="background:${COL[k]};width:${(zc[k]/cap)*100}%"></i>` : "").join("")
+        + `<i class="zn-e" style="flex:1"></i>`;
+  }
+
+  // risk
+  const r = Math.round(S.risk);
+  $("riskV").textContent = String(r).padStart(2,"0");
+  const arc = $("gArc"), C = 245;
+  arc.style.strokeDashoffset = C - (r/100)*C;
+  let col = "#3DDC97", lab = "Nominal", note = "No vehicle–VRU pair inside threshold.";
+  if (r >= 62){ col = "#FF2D55"; lab = "Critical"; }
+  else if (r >= 30){ col = "#FFA62B"; lab = "Elevated"; }
+  arc.setAttribute("stroke", col);
+  $("riskS").textContent = lab; $("riskS").style.color = col;
+  if (S.riskInfo && r >= 12){
+    const i = S.riskInfo;
+    note = `Closest pair VEH·${String(i.v.id).padStart(4,"0")} ⟷ ${ABBR[i.p.kind]}·${String(i.p.id).padStart(4,"0")} — ${i.d.toFixed(0)} px, TTC ${i.ttc < 90 ? i.ttc.toFixed(2)+" s" : "—"}.`;
+  }
+  $("riskN").textContent = note;
+
+  $("tFps").innerHTML = S.fps.toFixed(0)+"<small>fps</small>";
+  $("tFrame").textContent = S.frame.toLocaleString();
+  $("tUp").textContent = fmtClock(S.t).slice(3);
+  $("tTracks").textContent = tot;
+  $("tIds").textContent = S.ids;
+  $("tEv").textContent = S.nEvents;
+  $("logTag").textContent = `near_miss_log.csv · ${S.nEvents}`;
+}
+
+/* ══ controls ═══════════════════════════════════════════════════════ */
+$("bPlay").addEventListener("click", e => {
+  S.running = !S.running;
+  e.currentTarget.setAttribute("aria-pressed", String(S.running));
+  e.currentTarget.textContent = S.running ? "▮▮ PAUSE" : "▶ RESUME";
+});
+document.querySelectorAll("[data-speed]").forEach(b => b.addEventListener("click", () => {
+  S.speed = +b.dataset.speed;
+  document.querySelectorAll("[data-speed]").forEach(o =>
+    o.setAttribute("aria-pressed", String(o === b)));
+}));
+document.querySelectorAll("[data-ov]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.ov; S.ov[k] = !S.ov[k];
+  b.setAttribute("aria-pressed", String(S.ov[k]));
+}));
+document.querySelectorAll(".feed").forEach(b => b.addEventListener("click", () => {
+  S.feed = +b.dataset.feed;
+  document.querySelectorAll(".feed").forEach(o => o.setAttribute("aria-pressed", String(o===b)));
+  S.agents = []; S.pending = []; S.cooldown.clear();
+  nextConflict = S.t + 2.4;
+  buildSky();
+}));
+$("sD").addEventListener("input", e => {
+  S.th.dist = +e.target.value; $("vD").textContent = S.th.dist+" px";
+});
+$("sT").addEventListener("input", e => {
+  S.th.ttc = +e.target.value; $("vT").textContent = S.th.ttc.toFixed(1)+" s";
+});
+
+/* ══ loop ═══════════════════════════════════════════════════════════ */
+let last = performance.now(), acc = 0, fpsAcc = 0, fpsN = 0, hudT = 0, tlT = 0;
+
+function frame(now){
+  const dt = Math.min((now-last)/1000, 0.25); last = now;
+  fpsAcc += 1/Math.max(dt,0.001); fpsN++;
+
+  if (S.running){
+    acc += dt*S.speed;
+    let guard = 0;
+    while (acc >= STEP && guard++ < 12){ step(); acc -= STEP; }
+    S.infer += ((18 + Math.random()*9) - S.infer)*0.05;
+  }
+  render();
+
+  hudT += dt;
+  if (hudT > 0.1){ syncHUD(); hudT = 0; S.fps = fpsAcc/Math.max(fpsN,1); fpsAcc = 0; fpsN = 0; }
+  tlT += dt;
+  if (tlT > 0.5){ drawTL(); tlT = 0; }
+
+  requestAnimationFrame(frame);
+}
+
+new ResizeObserver(() => { resize(); drawTL(); }).observe(cv);
+resize(); buildSky();
+// prime the scene so the console is never empty on first look
+for (let i=0;i<170;i++) step();
+S.nEvents = 0; S.events = []; logEl.innerHTML = '<div class="log-empty">AWAITING EVENTS…</div>';
+drawTL();
+requestAnimationFrame(frame);
+})();
+</script>

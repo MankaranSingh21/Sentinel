@@ -1,0 +1,6 @@
+ultralytics>=8.2.0
+opencv-python>=4.9.0
+supervision>=0.21.0,<0.31.0   # ByteTrack is deprecated in 0.28 and removed in 0.31 — pin until the migration to the `trackers` package (Week 3)
+numpy>=1.26.0
+pandas>=2.2.0
+pyyaml>=6.0

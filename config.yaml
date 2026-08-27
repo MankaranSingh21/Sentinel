@@ -1,0 +1,42 @@
+model:
+  weights: yolov8n.pt         # nano model — fastest, good enough for a first pass; swap to yolov8s.pt for accuracy later
+  conf_threshold: 0.35
+  iou_threshold: 0.5
+  device: cpu                 # change to "cuda" if you're running on a GPU box / Colab
+
+# Maps this project's 3 categories onto the COCO class names YOLOv8 already
+# knows out of the box — no custom training needed to get moving.
+classes:
+  vehicle: [car, truck, bus, motorcycle]
+  pedestrian: [person]
+  cyclist: [bicycle]
+
+tracker:
+  track_thresh: 0.25
+  track_buffer: 30            # frames to keep a lost track alive (handles brief occlusion)
+  match_thresh: 0.8
+  frame_rate: 30
+
+density:
+  window_seconds: 60          # rolling window for the density average
+
+  # Named polygon ROIs, in pixel coords of THIS camera's frame. A track counts
+  # toward a zone when its box centroid falls inside the polygon; zones may
+  # overlap and a track can count toward more than one. Leave as [] for
+  # whole-frame counts only. Points must be at least 3, in order around the
+  # polygon (clockwise or counter-clockwise, either is fine).
+  #
+  # zones:
+  #   - name: north_road
+  #     points: [[420, 300], [1500, 300], [1850, 900], [120, 900]]
+  #   - name: crosswalk
+  #     points: [[600, 620], [1320, 620], [1320, 830], [600, 830]]
+  zones: []
+
+near_miss:
+  distance_threshold_px: 80   # flag vehicle/VRU pairs closer than this (pixels, this camera's frame)
+  ttc_threshold_seconds: 1.5  # ...and closing within this time-to-collision
+  cooldown_frames: 30         # don't re-flag the same pair every frame
+  history_len: 15             # centroids kept per track (must exceed velocity_window)
+  velocity_window: 5          # frames used to estimate velocity — raise to damp jittery boxes
+  highlight_frames: 15        # how long a flagged pair stays drawn on the annotated video
