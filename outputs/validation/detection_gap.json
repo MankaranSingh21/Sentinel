@@ -1,0 +1,651 @@
+{
+  "method": "Each model was run over the same subsampled frames of each clip at config.yaml's conf/iou thresholds (tools/dump_detections.py), and the two box sets were matched per frame, per category, by IoU >= 0.5 with one-to-one greedy assignment (src.evaluation.compare_detections).",
+  "caveat": "The reference is a larger model's output, not human ground truth. recall_vs_reference is agreement with that model, not true recall; the yolov8s-vs-yolov8m row is the control for how much two models disagree in general.",
+  "comparisons": [
+    {
+      "clip": "yongedundas",
+      "under_test": "yolov8n",
+      "reference": "yolov8s",
+      "stride": 5,
+      "frames_processed": 283,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 283,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 4827,
+          "predicted_boxes": 4230,
+          "matched": 3857,
+          "missed_vs_reference": 970,
+          "extra_vs_reference": 373,
+          "recall": 0.7990470271390098,
+          "precision": 0.9118203309692672,
+          "f1": 0.8517169040521144
+        },
+        "per_category": {
+          "cyclist": {
+            "category": "cyclist",
+            "reference_boxes": 127,
+            "predicted_boxes": 75,
+            "matched": 70,
+            "missed_vs_reference": 57,
+            "extra_vs_reference": 5,
+            "recall": 0.5511811023622047,
+            "precision": 0.9333333333333333,
+            "f1": 0.693069306930693
+          },
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 3468,
+            "predicted_boxes": 3089,
+            "matched": 2786,
+            "missed_vs_reference": 682,
+            "extra_vs_reference": 303,
+            "recall": 0.8033448673587081,
+            "precision": 0.9019100032372936,
+            "f1": 0.8497788622845813
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1232,
+            "predicted_boxes": 1066,
+            "matched": 1001,
+            "missed_vs_reference": 231,
+            "extra_vs_reference": 65,
+            "recall": 0.8125,
+            "precision": 0.9390243902439024,
+            "f1": 0.8711923411662316
+          }
+        }
+      }
+    },
+    {
+      "clip": "yongedundas",
+      "under_test": "yolov8n",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 283,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 283,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 4898,
+          "predicted_boxes": 4230,
+          "matched": 3776,
+          "missed_vs_reference": 1122,
+          "extra_vs_reference": 454,
+          "recall": 0.7709269089424254,
+          "precision": 0.8926713947990543,
+          "f1": 0.8273444347063978
+        },
+        "per_category": {
+          "cyclist": {
+            "category": "cyclist",
+            "reference_boxes": 155,
+            "predicted_boxes": 75,
+            "matched": 73,
+            "missed_vs_reference": 82,
+            "extra_vs_reference": 2,
+            "recall": 0.47096774193548385,
+            "precision": 0.9733333333333334,
+            "f1": 0.6347826086956522
+          },
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 3474,
+            "predicted_boxes": 3089,
+            "matched": 2720,
+            "missed_vs_reference": 754,
+            "extra_vs_reference": 369,
+            "recall": 0.7829591249280369,
+            "precision": 0.8805438653285853,
+            "f1": 0.8288892274874294
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1269,
+            "predicted_boxes": 1066,
+            "matched": 983,
+            "missed_vs_reference": 286,
+            "extra_vs_reference": 83,
+            "recall": 0.7746256895193065,
+            "precision": 0.9221388367729831,
+            "f1": 0.8419700214132763
+          }
+        }
+      }
+    },
+    {
+      "clip": "yongedundas",
+      "under_test": "yolov8s",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 283,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 283,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 4898,
+          "predicted_boxes": 4827,
+          "matched": 4300,
+          "missed_vs_reference": 598,
+          "extra_vs_reference": 527,
+          "recall": 0.8779093507554103,
+          "precision": 0.8908224570126373,
+          "f1": 0.884318766066838
+        },
+        "per_category": {
+          "cyclist": {
+            "category": "cyclist",
+            "reference_boxes": 155,
+            "predicted_boxes": 127,
+            "matched": 118,
+            "missed_vs_reference": 37,
+            "extra_vs_reference": 9,
+            "recall": 0.7612903225806451,
+            "precision": 0.9291338582677166,
+            "f1": 0.8368794326241134
+          },
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 3474,
+            "predicted_boxes": 3468,
+            "matched": 3057,
+            "missed_vs_reference": 417,
+            "extra_vs_reference": 411,
+            "recall": 0.8799654576856649,
+            "precision": 0.8814878892733564,
+            "f1": 0.8807260155574762
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1269,
+            "predicted_boxes": 1232,
+            "matched": 1125,
+            "missed_vs_reference": 144,
+            "extra_vs_reference": 107,
+            "recall": 0.8865248226950354,
+            "precision": 0.9131493506493507,
+            "f1": 0.8996401439424231
+          }
+        }
+      }
+    },
+    {
+      "clip": "chiangmai",
+      "under_test": "yolov8n",
+      "reference": "yolov8s",
+      "stride": 5,
+      "frames_processed": 73,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 73,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 793,
+          "predicted_boxes": 642,
+          "matched": 585,
+          "missed_vs_reference": 208,
+          "extra_vs_reference": 57,
+          "recall": 0.7377049180327869,
+          "precision": 0.9112149532710281,
+          "f1": 0.8153310104529616
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 161,
+            "predicted_boxes": 138,
+            "matched": 129,
+            "missed_vs_reference": 32,
+            "extra_vs_reference": 9,
+            "recall": 0.8012422360248447,
+            "precision": 0.9347826086956522,
+            "f1": 0.862876254180602
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 632,
+            "predicted_boxes": 504,
+            "matched": 456,
+            "missed_vs_reference": 176,
+            "extra_vs_reference": 48,
+            "recall": 0.7215189873417721,
+            "precision": 0.9047619047619048,
+            "f1": 0.8028169014084506
+          }
+        }
+      }
+    },
+    {
+      "clip": "chiangmai",
+      "under_test": "yolov8n",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 73,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 73,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 909,
+          "predicted_boxes": 642,
+          "matched": 600,
+          "missed_vs_reference": 309,
+          "extra_vs_reference": 42,
+          "recall": 0.6600660066006601,
+          "precision": 0.9345794392523364,
+          "f1": 0.7736943907156673
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 184,
+            "predicted_boxes": 138,
+            "matched": 133,
+            "missed_vs_reference": 51,
+            "extra_vs_reference": 5,
+            "recall": 0.7228260869565217,
+            "precision": 0.9637681159420289,
+            "f1": 0.826086956521739
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 725,
+            "predicted_boxes": 504,
+            "matched": 467,
+            "missed_vs_reference": 258,
+            "extra_vs_reference": 37,
+            "recall": 0.6441379310344828,
+            "precision": 0.9265873015873016,
+            "f1": 0.7599674532139952
+          }
+        }
+      }
+    },
+    {
+      "clip": "chiangmai",
+      "under_test": "yolov8s",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 73,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 73,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 909,
+          "predicted_boxes": 793,
+          "matched": 714,
+          "missed_vs_reference": 195,
+          "extra_vs_reference": 79,
+          "recall": 0.7854785478547854,
+          "precision": 0.9003783102143758,
+          "f1": 0.8390129259694477
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 184,
+            "predicted_boxes": 161,
+            "matched": 151,
+            "missed_vs_reference": 33,
+            "extra_vs_reference": 10,
+            "recall": 0.8206521739130435,
+            "precision": 0.937888198757764,
+            "f1": 0.8753623188405796
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 725,
+            "predicted_boxes": 632,
+            "matched": 563,
+            "missed_vs_reference": 162,
+            "extra_vs_reference": 69,
+            "recall": 0.776551724137931,
+            "precision": 0.8908227848101266,
+            "f1": 0.8297715549005159
+          }
+        }
+      }
+    },
+    {
+      "clip": "shibuya",
+      "under_test": "yolov8n",
+      "reference": "yolov8s",
+      "stride": 5,
+      "frames_processed": 450,
+      "frame_size": [
+        960,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 436,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 3642,
+          "predicted_boxes": 1838,
+          "matched": 1569,
+          "missed_vs_reference": 2073,
+          "extra_vs_reference": 269,
+          "recall": 0.4308072487644152,
+          "precision": 0.8536452665941241,
+          "f1": 0.5726277372262774
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 2617,
+            "predicted_boxes": 1434,
+            "matched": 1208,
+            "missed_vs_reference": 1409,
+            "extra_vs_reference": 226,
+            "recall": 0.46159724875811997,
+            "precision": 0.8423988842398884,
+            "f1": 0.5963959516168847
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1025,
+            "predicted_boxes": 404,
+            "matched": 361,
+            "missed_vs_reference": 664,
+            "extra_vs_reference": 43,
+            "recall": 0.3521951219512195,
+            "precision": 0.8935643564356436,
+            "f1": 0.5052484254723583
+          }
+        }
+      }
+    },
+    {
+      "clip": "shibuya",
+      "under_test": "yolov8n",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 450,
+      "frame_size": [
+        960,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 446,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 2872,
+          "predicted_boxes": 1838,
+          "matched": 1307,
+          "missed_vs_reference": 1565,
+          "extra_vs_reference": 531,
+          "recall": 0.45508356545961004,
+          "precision": 0.7110990206746464,
+          "f1": 0.5549893842887473
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 2102,
+            "predicted_boxes": 1434,
+            "matched": 980,
+            "missed_vs_reference": 1122,
+            "extra_vs_reference": 454,
+            "recall": 0.46622264509990485,
+            "precision": 0.6834030683403068,
+            "f1": 0.5542986425339367
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 770,
+            "predicted_boxes": 404,
+            "matched": 327,
+            "missed_vs_reference": 443,
+            "extra_vs_reference": 77,
+            "recall": 0.42467532467532465,
+            "precision": 0.8094059405940595,
+            "f1": 0.557069846678024
+          }
+        }
+      }
+    },
+    {
+      "clip": "shibuya",
+      "under_test": "yolov8s",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 450,
+      "frame_size": [
+        960,
+        720
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 447,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 2872,
+          "predicted_boxes": 3642,
+          "matched": 2197,
+          "missed_vs_reference": 675,
+          "extra_vs_reference": 1445,
+          "recall": 0.7649721448467967,
+          "precision": 0.6032399780340473,
+          "f1": 0.6745471292600553
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 2102,
+            "predicted_boxes": 2617,
+            "matched": 1574,
+            "missed_vs_reference": 528,
+            "extra_vs_reference": 1043,
+            "recall": 0.7488106565176023,
+            "precision": 0.6014520443255637,
+            "f1": 0.6670904852723034
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 770,
+            "predicted_boxes": 1025,
+            "matched": 623,
+            "missed_vs_reference": 147,
+            "extra_vs_reference": 402,
+            "recall": 0.8090909090909091,
+            "precision": 0.6078048780487805,
+            "f1": 0.694150417827298
+          }
+        }
+      }
+    },
+    {
+      "clip": "gangtok",
+      "under_test": "yolov8n",
+      "reference": "yolov8s",
+      "stride": 5,
+      "frames_processed": 227,
+      "frame_size": [
+        720,
+        1280
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 227,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 1420,
+          "predicted_boxes": 1115,
+          "matched": 1034,
+          "missed_vs_reference": 386,
+          "extra_vs_reference": 81,
+          "recall": 0.7281690140845071,
+          "precision": 0.9273542600896861,
+          "f1": 0.8157790927021696
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 233,
+            "predicted_boxes": 180,
+            "matched": 164,
+            "missed_vs_reference": 69,
+            "extra_vs_reference": 16,
+            "recall": 0.703862660944206,
+            "precision": 0.9111111111111111,
+            "f1": 0.7941888619854721
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1187,
+            "predicted_boxes": 935,
+            "matched": 870,
+            "missed_vs_reference": 317,
+            "extra_vs_reference": 65,
+            "recall": 0.7329401853411963,
+            "precision": 0.93048128342246,
+            "f1": 0.8199811498586239
+          }
+        }
+      }
+    },
+    {
+      "clip": "gangtok",
+      "under_test": "yolov8n",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 227,
+      "frame_size": [
+        720,
+        1280
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 227,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 1542,
+          "predicted_boxes": 1115,
+          "matched": 1042,
+          "missed_vs_reference": 500,
+          "extra_vs_reference": 73,
+          "recall": 0.6757457846952011,
+          "precision": 0.9345291479820628,
+          "f1": 0.7843432442604441
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 273,
+            "predicted_boxes": 180,
+            "matched": 168,
+            "missed_vs_reference": 105,
+            "extra_vs_reference": 12,
+            "recall": 0.6153846153846154,
+            "precision": 0.9333333333333333,
+            "f1": 0.7417218543046358
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1269,
+            "predicted_boxes": 935,
+            "matched": 874,
+            "missed_vs_reference": 395,
+            "extra_vs_reference": 61,
+            "recall": 0.6887312844759653,
+            "precision": 0.9347593582887701,
+            "f1": 0.7931034482758621
+          }
+        }
+      }
+    },
+    {
+      "clip": "gangtok",
+      "under_test": "yolov8s",
+      "reference": "yolov8m",
+      "stride": 5,
+      "frames_processed": 227,
+      "frame_size": [
+        720,
+        1280
+      ],
+      "conf_threshold": 0.35,
+      "comparison": {
+        "iou_threshold": 0.5,
+        "frames_compared": 227,
+        "overall": {
+          "category": "all",
+          "reference_boxes": 1542,
+          "predicted_boxes": 1420,
+          "matched": 1299,
+          "missed_vs_reference": 243,
+          "extra_vs_reference": 121,
+          "recall": 0.8424124513618677,
+          "precision": 0.9147887323943662,
+          "f1": 0.8771100607697501
+        },
+        "per_category": {
+          "pedestrian": {
+            "category": "pedestrian",
+            "reference_boxes": 273,
+            "predicted_boxes": 233,
+            "matched": 218,
+            "missed_vs_reference": 55,
+            "extra_vs_reference": 15,
+            "recall": 0.7985347985347986,
+            "precision": 0.9356223175965666,
+            "f1": 0.8616600790513834
+          },
+          "vehicle": {
+            "category": "vehicle",
+            "reference_boxes": 1269,
+            "predicted_boxes": 1187,
+            "matched": 1081,
+            "missed_vs_reference": 188,
+            "extra_vs_reference": 106,
+            "recall": 0.8518518518518519,
+            "precision": 0.9106992417860151,
+            "f1": 0.8802931596091205
+          }
+        }
+      }
+    }
+  ]
+}

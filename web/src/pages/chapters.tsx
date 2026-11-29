@@ -221,7 +221,7 @@ function FalsePositives() {
         </div>
         <div className="find major">
           <div className="find-h">
-            <span className="find-sev">SECOND CLASS</span>
+            <span className="find-sev">NOT ACTIVE</span>
             <span className="find-code">GATE-02 · scope_zones</span>
           </div>
           <h4>
@@ -234,12 +234,18 @@ function FalsePositives() {
           <div className="rec">
             <b>Rule</b>
             Assess conflicts only inside the calibrated zone where the ground plane is trustworthy.
-            The zone polygons already existed for density counting; this reuses them.
+            The zone polygons already existed for density counting; this reuses them.{" "}
+            <b style={{ color: "var(--crit)" }}>
+              This gate contributed nothing to the result shown here:
+            </b>{" "}
+            no zones were defined for these four cameras, so there was nothing to scope to. It is
+            implemented and covered by tests, but zone polygons are specific to one mounting
+            position and cannot ship as defaults.
           </div>
         </div>
         <div className="find advisory">
           <div className="find-h">
-            <span className="find-sev">THIRD CLASS</span>
+            <span className="find-sev">NARROW</span>
             <span className="find-code">GATE-03 · require_approach</span>
           </div>
           <h4>
@@ -252,7 +258,11 @@ function FalsePositives() {
           <div className="rec">
             <b>Rule</b>
             Require the gap to be genuinely smaller than it was a few frames ago, not merely to be
-            shrinking this instant.
+            shrinking this instant.{" "}
+            <b style={{ color: "var(--accent)" }}>Narrower than it first appears:</b> for two tracks
+            of equal age with no frame gaps, a positive closing speed already implies the gap
+            shrank, so the gate cannot reject anything. It only bites when the pair is smoothed over
+            different baselines — different track ages, or a dropped detection.
           </div>
         </div>
       </div>

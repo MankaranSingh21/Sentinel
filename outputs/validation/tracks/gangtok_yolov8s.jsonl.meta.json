@@ -1,0 +1,20 @@
+{
+  "source": "data/gangtok.mp4",
+  "weights": "/private/tmp/claude-501/-Users-mankaransinghtandon-Desktop-traffic-pipeline/dbb62194-b91c-451a-b71d-6c280c3e20b1/scratchpad/weights/yolov8s.pt",
+  "frames": 1132,
+  "track_rows": 5536,
+  "fps": 25.0,
+  "frame_size": [
+    720,
+    1280
+  ],
+  "tracker": {
+    "track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "frame_rate": 30
+  },
+  "conf_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "wall_seconds": 55.7
+}

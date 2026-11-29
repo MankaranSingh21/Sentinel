@@ -1,0 +1,32 @@
+{
+  "_what_this_is": "EXAMPLE ONLY — NOT GROUND TRUTH. A schema reference showing the shape tools/label_conflicts.py writes and src/evaluation.load_labels reads. The clip and track IDs below are invented for illustration and must never be used to compute a metric.",
+  "clip": "example_clip",
+  "source": "data/example_clip.mp4",
+  "fps": 25.0,
+  "frames": 1000,
+  "tracks_file": "outputs/validation/tracks/example_clip_yolov8n.jsonl",
+  "labeller": "",
+  "tool": "tools/label_conflicts.py",
+  "definition": "A conflict is an interaction in which a vehicle and a pedestrian or cyclist came close enough that one of them had to change speed or direction to avoid the other, or would have collided had neither. start_frame/end_frame bracket the interaction; vehicle_id/vru_id are the tracker IDs shown in the overlay.",
+  "n_conflicts": 2,
+  "conflicts": [
+    {
+      "start_frame": 412,
+      "end_frame": 448,
+      "vehicle_id": 17,
+      "vru_id": 92,
+      "vru_category": "pedestrian",
+      "severity": "serious",
+      "notes": "example row — pedestrian steps off kerb, car brakes"
+    },
+    {
+      "start_frame": 806,
+      "end_frame": 822,
+      "vehicle_id": 31,
+      "vru_id": 118,
+      "vru_category": "cyclist",
+      "severity": "minor",
+      "notes": "example row — cyclist swerves around turning car"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# config.evaluated.yaml
+#
+# The exact configuration behind the published results — the "+ calibration"
+# column in the README table, the figures on the site, and the numbers in the
+# presentation:
+#
+#     chiangmai 19 · yongedundas 38 · gangtok 33 · shibuya 0     (total 90)
+#
+# WHY THIS FILE EXISTS
+# The run logs under outputs/real/final/ were committed, but the configuration
+# that produced them was not — it lived in a scratch directory that has since
+# been cleared. Committed results that cannot be reproduced from the repository
+# are not results, so the configuration is pinned here.
+#
+# config.yaml remains the DEFAULT: pixel mode, no gates, no calibration. That
+# is deliberate — the three gates and metric mode are opt-in, so the stock
+# behaviour of the pipeline is unchanged for anyone who just clones and runs.
+# Use this file to reproduce the evaluation:
+#
+#     PYTHONPATH=. python3 -m src.pipeline \
+#       --source data/yongedundas.mp4 \
+#       --config config.evaluated.yaml \
+#       --output outputs/real/final/yongedundas_annotated.mp4 \
+#       --log outputs/real/final/yongedundas_density.csv \
+#       --near-miss-log outputs/real/final/yongedundas_nearmiss.csv
+#
+# NOTE ON scope_zones (GATE-02)
+# The published runs did NOT use zone scoping: density.zones was empty, so no
+# zone existed to scope to. GATE-02 is implemented and tested, but it was not
+# active in the evaluation. The reduction from 227 to 90 therefore comes from
+# GATE-01 (stationary vehicle), GATE-03 (require approach) and metric-mode
+# thresholds only. Zone scoping needs per-camera polygons, which are specific
+# to a mounting position and cannot be shipped as defaults.
+
+model:
+  weights: yolov8n.pt
+  conf_threshold: 0.35
+  iou_threshold: 0.5
+  device: cpu
+
+classes:
+  vehicle: [car, truck, bus, motorcycle]
+  pedestrian: [person]
+  cyclist: [bicycle]
+
+tracker:
+  track_thresh: 0.25
+  track_buffer: 30
+  match_thresh: 0.8
+  frame_rate: 30
+
+density:
+  window_seconds: 60
+  # Empty in the evaluation — see the note above. Per-camera polygons would go
+  # here to enable GATE-02.
+  zones: []
+
+near_miss:
+  # Pixel-mode thresholds. Once calibration succeeds mid-clip the engine
+  # switches to distance_threshold_m below; ttc_threshold_seconds applies in
+  # both modes.
+  distance_threshold_px: 80
+  ttc_threshold_seconds: 1.5
+  cooldown_frames: 30
+  history_len: 15
+  velocity_window: 5
+  highlight_frames: 15
+
+  # GATE-01 — a vehicle slower than this cannot be a collision threat, however
+  # fast the pedestrian walking past it is moving. Largest false-positive class
+  # in the evaluation: pedestrians passing traffic queued at a red light.
+  min_vehicle_speed_px: 1.5
+
+  # GATE-03 — require the gap to be genuinely smaller than it was a few frames
+  # ago, rather than merely shrinking this instant. Suppresses closing speed
+  # manufactured by bounding-box jitter.
+  require_approach: true
+
+  # GATE-02 — names of density.zones to restrict conflict assessment to.
+  # Inactive in the evaluation because no zones were defined.
+  scope_zones: []
+
+calibration:
+  # Recover a metric ground plane from pedestrian height and walking speed, so
+  # thresholds are in metres and transfer between cameras.
+  enabled: true
+  # Frames to observe before the first solve attempt.
+  min_frames: 200
+  # Re-attempt every N frames until a fit clears the confidence gate.
+  retry_every: 100
+  # Metric threshold used once calibration succeeds. Replaces
+  # distance_threshold_px from that frame onward.
+  distance_threshold_m: 2.5

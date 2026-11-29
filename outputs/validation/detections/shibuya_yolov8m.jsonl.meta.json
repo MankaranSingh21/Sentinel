@@ -1,0 +1,17 @@
+{
+  "source": "data/shibuya.mp4",
+  "weights": "/private/tmp/claude-501/-Users-mankaransinghtandon-Desktop-traffic-pipeline/dbb62194-b91c-451a-b71d-6c280c3e20b1/scratchpad/weights/yolov8m.pt",
+  "stride": 5,
+  "frames_in_clip": 2250,
+  "frames_processed": 450,
+  "boxes": 2872,
+  "fps": 25.0,
+  "frame_size": [
+    960,
+    720
+  ],
+  "conf_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "device": "cpu",
+  "wall_seconds": 73.5
+}

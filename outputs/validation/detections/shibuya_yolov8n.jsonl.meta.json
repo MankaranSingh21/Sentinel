@@ -1,0 +1,17 @@
+{
+  "source": "data/shibuya.mp4",
+  "weights": "yolov8n.pt",
+  "stride": 5,
+  "frames_in_clip": 2250,
+  "frames_processed": 450,
+  "boxes": 1838,
+  "fps": 25.0,
+  "frame_size": [
+    960,
+    720
+  ],
+  "conf_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "device": "cpu",
+  "wall_seconds": 21.7
+}

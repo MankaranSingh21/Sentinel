@@ -1,0 +1,17 @@
+clip,stage,log,log_exists,events_in_log,published_in_readme,matches_published,events_with_metric_distance,events_pixel_only,first_metric_event_frame,last_pixel_event_frame,distinct_pairs
+yongedundas,baseline,outputs/real/yongedundas_nearmiss.csv,True,155,155,True,0,155,,1409,149
+yongedundas,gates,outputs/real/B_gates_yongedundas_nearmiss.csv,True,123,123,True,0,123,,1327,118
+yongedundas,metric_run,outputs/real/C_metric_yongedundas_nearmiss.csv,True,42,,,3,39,568,289,42
+yongedundas,final,outputs/real/final/yongedundas_nearmiss.csv,True,38,38,True,5,33,318,192,38
+chiangmai,baseline,outputs/real/chiangmai_nearmiss.csv,True,28,28,True,0,28,,341,26
+chiangmai,gates,outputs/real/B_gates_chiangmai_nearmiss.csv,True,18,18,True,0,18,,341,17
+chiangmai,metric_run,outputs/real/C_metric_chiangmai_nearmiss.csv,True,18,,,0,18,,341,17
+chiangmai,final,outputs/real/final/chiangmai_nearmiss.csv,True,19,19,True,2,17,249,144,18
+shibuya,baseline,outputs/real/shibuya_nearmiss.csv,True,0,0,True,0,0,,,0
+shibuya,gates,outputs/real/B_gates_shibuya_nearmiss.csv,True,0,0,True,0,0,,,0
+shibuya,metric_run,outputs/real/C_metric_shibuya_nearmiss.csv,True,0,,,0,0,,,0
+shibuya,final,outputs/real/final/shibuya_nearmiss.csv,True,0,0,True,0,0,,,0
+gangtok,baseline,outputs/real/gangtok_nearmiss.csv,True,44,44,True,0,44,,984,42
+gangtok,gates,outputs/real/B_gates_gangtok_nearmiss.csv,True,33,33,True,0,33,,984,32
+gangtok,metric_run,outputs/real/C_metric_gangtok_nearmiss.csv,True,33,,,0,33,,984,32
+gangtok,final,outputs/real/final/gangtok_nearmiss.csv,True,33,33,True,0,33,,984,32

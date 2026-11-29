@@ -1,0 +1,26 @@
+{
+ "source": "data/gangtok.mp4",
+ "frames": 1132,
+ "events": 33,
+ "stop_reason": "end of file",
+ "fps": 25.0,
+ "frame_size": [
+  720,
+  1280
+ ],
+ "config": "config.evaluated.yaml",
+ "rejections": {
+  "too_far": 1932,
+  "vehicle_stationary": 334,
+  "separating": 42,
+  "ttc_above_threshold": 24,
+  "cooldown": 47,
+  "not_approaching": 56
+ },
+ "calibration": null,
+ "diagnostics": {
+  "pedestrian_tracks": 61,
+  "clean_observations": 515,
+  "tracks_over_5_frames": 26
+ }
+}

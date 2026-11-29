@@ -1,0 +1,129 @@
+{
+  "method": "Cached ByteTrack output replayed into GroundPlaneCalibrator, solving every 100 frames from frame 250 (src/pipeline.py's schedule). Reports stability of the recovered parameters, not accuracy: these cameras have no surveyed ground truth.",
+  "clips": {
+    "chiangmai": {
+      "frames": 364,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "solve_attempts": 1,
+      "solves_returned": 1,
+      "first_adopted_frame": 300,
+      "first_adopted_camera_height_m": 1.64,
+      "first_adopted_confidence": "medium",
+      "final_camera_height_m": 1.64,
+      "final_horizon_y": 336.9,
+      "final_focal_px": 1108.5,
+      "final_confidence": "medium",
+      "final_r2": 0.9729,
+      "camera_height_range_m": [
+        1.64,
+        1.64
+      ],
+      "camera_height_spread_over_final_m": 0.0,
+      "focal_range_px": [
+        1108.5,
+        1108.5
+      ],
+      "diagnostics_at_end": {
+        "pedestrian_tracks": 24,
+        "clean_observations": 503,
+        "tracks_over_5_frames": 11
+      }
+    },
+    "gangtok": {
+      "frames": 1132,
+      "frame_size": [
+        720,
+        1280
+      ],
+      "solve_attempts": 9,
+      "solves_returned": 6,
+      "first_adopted_frame": null,
+      "first_adopted_camera_height_m": null,
+      "first_adopted_confidence": null,
+      "final_camera_height_m": 20.591,
+      "final_horizon_y": -1282.3,
+      "final_focal_px": 623.5,
+      "final_confidence": "low",
+      "final_r2": 0.0,
+      "camera_height_range_m": [
+        9.931,
+        44.944
+      ],
+      "camera_height_spread_over_final_m": 1.7004,
+      "focal_range_px": [
+        623.5,
+        623.5
+      ],
+      "diagnostics_at_end": {
+        "pedestrian_tracks": 61,
+        "clean_observations": 515,
+        "tracks_over_5_frames": 26
+      }
+    },
+    "shibuya": {
+      "frames": 2250,
+      "frame_size": [
+        960,
+        720
+      ],
+      "solve_attempts": 20,
+      "solves_returned": 18,
+      "first_adopted_frame": 1700,
+      "first_adopted_camera_height_m": 11.997,
+      "first_adopted_confidence": "medium",
+      "final_camera_height_m": 12.067,
+      "final_horizon_y": 42.5,
+      "final_focal_px": 1347.9,
+      "final_confidence": "medium",
+      "final_r2": 0.4824,
+      "camera_height_range_m": [
+        11.243,
+        45.05
+      ],
+      "camera_height_spread_over_final_m": 2.8016,
+      "focal_range_px": [
+        831.4,
+        1800.3
+      ],
+      "diagnostics_at_end": {
+        "pedestrian_tracks": 225,
+        "clean_observations": 3204,
+        "tracks_over_5_frames": 106
+      }
+    },
+    "yongedundas": {
+      "frames": 1414,
+      "frame_size": [
+        1280,
+        720
+      ],
+      "solve_attempts": 12,
+      "solves_returned": 12,
+      "first_adopted_frame": 300,
+      "first_adopted_camera_height_m": 1.762,
+      "first_adopted_confidence": "high",
+      "final_camera_height_m": 1.803,
+      "final_horizon_y": 362.2,
+      "final_focal_px": 1357.9,
+      "final_confidence": "high",
+      "final_r2": 0.9932,
+      "camera_height_range_m": [
+        1.762,
+        1.871
+      ],
+      "camera_height_spread_over_final_m": 0.0605,
+      "focal_range_px": [
+        1357.9,
+        1887.0
+      ],
+      "diagnostics_at_end": {
+        "pedestrian_tracks": 447,
+        "clean_observations": 10476,
+        "tracks_over_5_frames": 303
+      }
+    }
+  }
+}

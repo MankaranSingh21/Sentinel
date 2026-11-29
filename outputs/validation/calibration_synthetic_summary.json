@@ -1,0 +1,114 @@
+{
+  "method": "Synthetic pedestrians of known height walking at known speed on a known ground plane are projected with a known camera; the boxes are fed to src.calibration.GroundPlaneCalibrator and the recovered parameters are compared with the generating values. Ground-distance error is measured by projecting random true ground-point pairs and measuring them back through the recovered plane.",
+  "pedestrian_height_prior_m": 1.7,
+  "walking_speed_prior_mps": 1.35,
+  "geometries": [
+    "street_level_1.7m_wide",
+    "pole_4m_normal",
+    "mast_8m_normal",
+    "rooftop_12m_tele",
+    "portrait_6m",
+    "low_res_night_3m"
+  ],
+  "repeats_per_cell": 4,
+  "conditions": {
+    "ideal": {
+      "expectation": "recover all three parameters",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 24,
+      "refused_or_low_confidence": 0,
+      "median_camera_height_rel_error_when_adopted": 0.0,
+      "median_horizon_abs_error_px_when_adopted": 0.0,
+      "median_focal_rel_error_when_adopted": 0.0635,
+      "median_ground_distance_rel_error_when_adopted": 0.0529,
+      "focal_sources": [
+        "walking-speed"
+      ]
+    },
+    "realistic": {
+      "expectation": "small error from human variation",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 24,
+      "refused_or_low_confidence": 0,
+      "median_camera_height_rel_error_when_adopted": 0.0253,
+      "median_horizon_abs_error_px_when_adopted": 3.03,
+      "median_focal_rel_error_when_adopted": 0.0809,
+      "median_ground_distance_rel_error_when_adopted": 0.0686,
+      "focal_sources": [
+        "assumed-fov",
+        "walking-speed"
+      ]
+    },
+    "depth_only": {
+      "expectation": "the focal solve's linearity shortcut is exact here",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 23,
+      "refused_or_low_confidence": 1,
+      "median_camera_height_rel_error_when_adopted": 0.021,
+      "median_horizon_abs_error_px_when_adopted": 1.57,
+      "median_focal_rel_error_when_adopted": 0.0648,
+      "median_ground_distance_rel_error_when_adopted": 0.0459,
+      "focal_sources": [
+        "walking-speed"
+      ]
+    },
+    "lateral_only": {
+      "expectation": "focal unconstrained -> assumed-fov fallback",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 24,
+      "refused_or_low_confidence": 0,
+      "median_camera_height_rel_error_when_adopted": 0.0195,
+      "median_horizon_abs_error_px_when_adopted": 2.425,
+      "median_focal_rel_error_when_adopted": 0.2206,
+      "median_ground_distance_rel_error_when_adopted": 0.1577,
+      "focal_sources": [
+        "assumed-fov",
+        "walking-speed"
+      ]
+    },
+    "sloped_ground": {
+      "expectation": "flat-ground assumption broken -> refuse or low confidence",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 24,
+      "refused_or_low_confidence": 0,
+      "median_camera_height_rel_error_when_adopted": 0.032,
+      "median_horizon_abs_error_px_when_adopted": 4.185,
+      "median_focal_rel_error_when_adopted": 0.2341,
+      "median_ground_distance_rel_error_when_adopted": 0.1916,
+      "focal_sources": [
+        "walking-speed"
+      ]
+    },
+    "broken_ground": {
+      "expectation": "non-linear ground -> fit quality should collapse",
+      "runs": 24,
+      "solved": 24,
+      "adopted_by_pipeline": 24,
+      "refused_or_low_confidence": 0,
+      "median_camera_height_rel_error_when_adopted": 0.4022,
+      "median_horizon_abs_error_px_when_adopted": 87.145,
+      "median_focal_rel_error_when_adopted": 0.1106,
+      "median_ground_distance_rel_error_when_adopted": 0.3699,
+      "focal_sources": [
+        "walking-speed"
+      ]
+    },
+    "few_people": {
+      "expectation": "too little evidence -> low confidence",
+      "runs": 24,
+      "solved": 21,
+      "adopted_by_pipeline": 0,
+      "refused_or_low_confidence": 24,
+      "median_camera_height_rel_error_when_adopted": null,
+      "median_horizon_abs_error_px_when_adopted": null,
+      "median_focal_rel_error_when_adopted": null,
+      "median_ground_distance_rel_error_when_adopted": null,
+      "focal_sources": []
+    }
+  }
+}

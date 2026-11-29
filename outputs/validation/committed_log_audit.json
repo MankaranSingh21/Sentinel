@@ -1,0 +1,289 @@
+{
+  "method": "Row counts of the committed outputs/real/ event logs, compared with the table published in README.md, plus the metric/pixel composition of each log.",
+  "scope": "This audits traceability only. It says nothing about whether any logged event is a real conflict \u2014 that needs human labels.",
+  "per_clip_per_stage": [
+    {
+      "clip": "yongedundas",
+      "stage": "baseline",
+      "log": "outputs/real/yongedundas_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 155,
+      "published_in_readme": 155,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 155,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 1409,
+      "distinct_pairs": 149
+    },
+    {
+      "clip": "yongedundas",
+      "stage": "gates",
+      "log": "outputs/real/B_gates_yongedundas_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 123,
+      "published_in_readme": 123,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 123,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 1327,
+      "distinct_pairs": 118
+    },
+    {
+      "clip": "yongedundas",
+      "stage": "metric_run",
+      "log": "outputs/real/C_metric_yongedundas_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 42,
+      "published_in_readme": null,
+      "matches_published": null,
+      "events_with_metric_distance": 3,
+      "events_pixel_only": 39,
+      "first_metric_event_frame": 568,
+      "last_pixel_event_frame": 289,
+      "distinct_pairs": 42
+    },
+    {
+      "clip": "yongedundas",
+      "stage": "final",
+      "log": "outputs/real/final/yongedundas_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 38,
+      "published_in_readme": 38,
+      "matches_published": true,
+      "events_with_metric_distance": 5,
+      "events_pixel_only": 33,
+      "first_metric_event_frame": 318,
+      "last_pixel_event_frame": 192,
+      "distinct_pairs": 38
+    },
+    {
+      "clip": "chiangmai",
+      "stage": "baseline",
+      "log": "outputs/real/chiangmai_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 28,
+      "published_in_readme": 28,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 28,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 341,
+      "distinct_pairs": 26
+    },
+    {
+      "clip": "chiangmai",
+      "stage": "gates",
+      "log": "outputs/real/B_gates_chiangmai_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 18,
+      "published_in_readme": 18,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 18,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 341,
+      "distinct_pairs": 17
+    },
+    {
+      "clip": "chiangmai",
+      "stage": "metric_run",
+      "log": "outputs/real/C_metric_chiangmai_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 18,
+      "published_in_readme": null,
+      "matches_published": null,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 18,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 341,
+      "distinct_pairs": 17
+    },
+    {
+      "clip": "chiangmai",
+      "stage": "final",
+      "log": "outputs/real/final/chiangmai_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 19,
+      "published_in_readme": 19,
+      "matches_published": true,
+      "events_with_metric_distance": 2,
+      "events_pixel_only": 17,
+      "first_metric_event_frame": 249,
+      "last_pixel_event_frame": 144,
+      "distinct_pairs": 18
+    },
+    {
+      "clip": "shibuya",
+      "stage": "baseline",
+      "log": "outputs/real/shibuya_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 0,
+      "published_in_readme": 0,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 0,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": null,
+      "distinct_pairs": 0
+    },
+    {
+      "clip": "shibuya",
+      "stage": "gates",
+      "log": "outputs/real/B_gates_shibuya_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 0,
+      "published_in_readme": 0,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 0,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": null,
+      "distinct_pairs": 0
+    },
+    {
+      "clip": "shibuya",
+      "stage": "metric_run",
+      "log": "outputs/real/C_metric_shibuya_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 0,
+      "published_in_readme": null,
+      "matches_published": null,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 0,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": null,
+      "distinct_pairs": 0
+    },
+    {
+      "clip": "shibuya",
+      "stage": "final",
+      "log": "outputs/real/final/shibuya_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 0,
+      "published_in_readme": 0,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 0,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": null,
+      "distinct_pairs": 0
+    },
+    {
+      "clip": "gangtok",
+      "stage": "baseline",
+      "log": "outputs/real/gangtok_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 44,
+      "published_in_readme": 44,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 44,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 984,
+      "distinct_pairs": 42
+    },
+    {
+      "clip": "gangtok",
+      "stage": "gates",
+      "log": "outputs/real/B_gates_gangtok_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 33,
+      "published_in_readme": 33,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 33,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 984,
+      "distinct_pairs": 32
+    },
+    {
+      "clip": "gangtok",
+      "stage": "metric_run",
+      "log": "outputs/real/C_metric_gangtok_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 33,
+      "published_in_readme": null,
+      "matches_published": null,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 33,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 984,
+      "distinct_pairs": 32
+    },
+    {
+      "clip": "gangtok",
+      "stage": "final",
+      "log": "outputs/real/final/gangtok_nearmiss.csv",
+      "log_exists": true,
+      "events_in_log": 33,
+      "published_in_readme": 33,
+      "matches_published": true,
+      "events_with_metric_distance": 0,
+      "events_pixel_only": 33,
+      "first_metric_event_frame": null,
+      "last_pixel_event_frame": 984,
+      "distinct_pairs": 32
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "log_total": 227,
+      "published_total": 227,
+      "matches": true
+    },
+    "gates": {
+      "log_total": 174,
+      "published_total": 174,
+      "matches": true
+    },
+    "metric_run": {
+      "log_total": 93,
+      "published_total": null,
+      "matches": null
+    },
+    "final": {
+      "log_total": 90,
+      "published_total": 90,
+      "matches": true
+    }
+  },
+  "mismatches": [],
+  "headline_composition": {
+    "yongedundas": {
+      "frames_in_clip": 1414,
+      "events_total": 38,
+      "events_metric_mode": 5,
+      "events_pixel_mode": 33,
+      "first_metric_event_frame": 318,
+      "events_per_1000_frames_before_switch": 103.8,
+      "events_per_1000_frames_after_switch": 4.6,
+      "caveat": "the switch frame is not a controlled intervention \u2014 traffic composition changes over a clip, so this before/after is suggestive, not causal"
+    },
+    "chiangmai": {
+      "frames_in_clip": 364,
+      "events_total": 19,
+      "events_metric_mode": 2,
+      "events_pixel_mode": 17,
+      "first_metric_event_frame": 249,
+      "events_per_1000_frames_before_switch": 68.3,
+      "events_per_1000_frames_after_switch": 17.4,
+      "caveat": "the switch frame is not a controlled intervention \u2014 traffic composition changes over a clip, so this before/after is suggestive, not causal"
+    },
+    "shibuya": {
+      "frames_in_clip": 2250,
+      "events_total": 0,
+      "events_metric_mode": 0,
+      "events_pixel_mode": 0,
+      "first_metric_event_frame": null
+    },
+    "gangtok": {
+      "frames_in_clip": 1132,
+      "events_total": 33,
+      "events_metric_mode": 0,
+      "events_pixel_mode": 33,
+      "first_metric_event_frame": null
+    }
+  }
+}

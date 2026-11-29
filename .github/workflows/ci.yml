@@ -1,0 +1,55 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # The suite is pure geometry over synthetic inputs: no video, no
+      # network, no model weights. So the heavy half of requirements.txt
+      # (ultralytics / torch) is deliberately NOT installed — only what
+      # the modules under test import. `supervision` brings opencv, which
+      # src/density.py needs for point-in-polygon tests; the headless
+      # build avoids pulling GUI libraries onto a runner with no display.
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "numpy>=1.26" \
+            "opencv-python-headless>=4.9" \
+            "supervision>=0.21,<0.31" \
+            pytest
+
+      - name: Show resolved versions
+        run: python -c "import numpy, cv2, supervision; print('numpy', numpy.__version__); print('cv2', cv2.__version__); print('supervision', supervision.__version__)"
+
+      - name: Run tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest tests -q -W ignore -rxX --durations=10

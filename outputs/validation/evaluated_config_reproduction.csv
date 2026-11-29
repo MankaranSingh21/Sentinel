@@ -1,0 +1,5 @@
+clip,config,replay_events,published_events,difference,relative_difference,metric_mode_events,metric_adopted_at_frame,distinct_pairs
+yongedundas,config.evaluated.yaml,49,38,11,0.289,16,200,48
+chiangmai,config.evaluated.yaml,19,19,0,0.0,2,200,18
+shibuya,config.evaluated.yaml,0,0,0,,0,1700,0
+gangtok,config.evaluated.yaml,33,33,0,0.0,0,,32

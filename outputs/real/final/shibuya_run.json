@@ -1,0 +1,30 @@
+{
+ "source": "data/shibuya.mp4",
+ "frames": 2250,
+ "events": 0,
+ "stop_reason": "end of file",
+ "fps": 25.0,
+ "frame_size": [
+  960,
+  720
+ ],
+ "config": "config.evaluated.yaml",
+ "rejections": {
+  "vehicle_stationary": 1451,
+  "too_far": 5785,
+  "separating": 2
+ },
+ "calibration": {
+  "solved": true,
+  "horizon_y": 52.00476824969947,
+  "camera_height_m": 12.0,
+  "focal_px": 831.4,
+  "focal_source": "assumed-fov",
+  "people": 68,
+  "samples": 189,
+  "r2": 0.368,
+  "confidence": "medium",
+  "frame": 1700
+ },
+ "diagnostics": {}
+}

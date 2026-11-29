@@ -75,7 +75,7 @@ export const CHAPTERS: Chapter[] = [
     slug: "results",
     n: "05",
     title: "What that did to the numbers",
-    blurb: "227 flagged conflicts down to 90, without touching a threshold.",
+    blurb: `${raw.totals.baseline} flagged conflicts down to ${raw.totals.final}, without touching a threshold.`,
   },
   {
     slug: "index",

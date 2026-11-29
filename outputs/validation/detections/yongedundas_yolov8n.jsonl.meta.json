@@ -1,0 +1,17 @@
+{
+  "source": "data/yongedundas.mp4",
+  "weights": "yolov8n.pt",
+  "stride": 5,
+  "frames_in_clip": 1414,
+  "frames_processed": 283,
+  "boxes": 4230,
+  "fps": 25.0,
+  "frame_size": [
+    1280,
+    720
+  ],
+  "conf_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "device": "cpu",
+  "wall_seconds": 10.5
+}

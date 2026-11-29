@@ -1,0 +1,20 @@
+{
+  "source": "data/shibuya.mp4",
+  "weights": "yolov8n.pt",
+  "frames": 2250,
+  "track_rows": 8224,
+  "fps": 25.0,
+  "frame_size": [
+    960,
+    720
+  ],
+  "tracker": {
+    "track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "frame_rate": 30
+  },
+  "conf_threshold": 0.35,
+  "iou_threshold": 0.5,
+  "wall_seconds": 74.2
+}

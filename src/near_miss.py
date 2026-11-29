@@ -247,7 +247,18 @@ class NearMissTracker:
             closing_mps = -((gp[0]-gv[0])*ux + (gp[1]-gv[1])*uy)*self.fps
             if closing_mps <= 0:
                 return None
-            closing_px = float(np.linalg.norm(self.smoothed_velocity(vru_id) - v_pix))
+            # The pixel figure is reported alongside the metric one and lands
+            # in the same CSV column as pixel-mode runs, so it has to be the
+            # same quantity: relative velocity PROJECTED onto the line joining
+            # the pair. Reporting the unprojected magnitude here made one
+            # committed column mean two different things depending on whether
+            # calibration had solved — and overstated closing speed whenever
+            # the pair had motion across the line of approach.
+            rel_px = self.smoothed_velocity(vru_id) - v_pix
+            if distance_px > 1e-6:
+                closing_px = float(-(rel_px[0]*delta[0] + rel_px[1]*delta[1])/distance_px)
+            else:
+                closing_px = 0.0
             return d/closing_mps, closing_px, closing_mps
 
         if distance_px < 1e-6:

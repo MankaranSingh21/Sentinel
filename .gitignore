@@ -36,3 +36,10 @@ dist/
 .vscode/
 .idea/
 .vercel
+
+# ── University deck template ──────────────────────────────────────────
+# Chandigarh University's own Project Expo template. Needed locally to
+# rebuild presentation/Sentinel_ProjectExpo2026.pptx, but it is the
+# university's document, not ours, so it is not redistributed here.
+# Drop the file supplied by the department at this path to rebuild.
+presentation/template.pptx

@@ -1,0 +1,9 @@
+clip,detector,frames,track_rows,baseline_events,baseline_distinct_pairs,gated_metric_events,gated_metric_mode_events,metric_adopted_at_frame
+yongedundas,yolov8n,1414,19640,155,149,43,3,300
+yongedundas,yolov8s,1414,22668,241,229,67,7,300
+chiangmai,yolov8n,364,2985,28,26,20,1,300
+chiangmai,yolov8s,364,3647,39,34,28,2,300
+shibuya,yolov8n,2250,8224,0,0,0,0,1700
+shibuya,yolov8s,2250,16644,6,6,5,0,1700
+gangtok,yolov8n,1132,4411,44,42,36,0,
+gangtok,yolov8s,1132,5536,91,89,77,0,

@@ -1,0 +1,33 @@
+{
+ "source": "data/chiangmai.mp4",
+ "frames": 364,
+ "events": 19,
+ "stop_reason": "end of file",
+ "fps": 25.0,
+ "frame_size": [
+  1280,
+  720
+ ],
+ "config": "config.evaluated.yaml",
+ "rejections": {
+  "vehicle_stationary": 1548,
+  "not_approaching": 210,
+  "too_far": 2473,
+  "separating": 24,
+  "ttc_above_threshold": 55,
+  "cooldown": 17
+ },
+ "calibration": {
+  "solved": true,
+  "horizon_y": 339.2732332030942,
+  "camera_height_m": 1.59,
+  "focal_px": 1108.5,
+  "focal_source": "assumed-fov",
+  "people": 10,
+  "samples": 35,
+  "r2": 0.98,
+  "confidence": "medium",
+  "frame": 200
+ },
+ "diagnostics": {}
+}

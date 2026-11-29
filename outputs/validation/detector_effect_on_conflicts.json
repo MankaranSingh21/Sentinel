@@ -1,0 +1,128 @@
+{
+  "method": "Detection + ByteTrack was cached at full frame rate with yolov8n and with yolov8s (tools/cache_tracks.py), and both caches were replayed through src.near_miss.NearMissTracker at config.yaml's unchanged thresholds. 'gated_metric' additionally applies min_vehicle_speed_px=1.0, require_approach and distance_threshold_m=2.5 once self-calibration adopts a plane.",
+  "caveat": "Neither count is known to be correct \u2014 no labels exist. This measures the detector's influence on the published number, not accuracy.",
+  "runs": [
+    {
+      "clip": "yongedundas",
+      "detector": "yolov8n",
+      "frames": 1414,
+      "track_rows": 19640,
+      "baseline_events": 155,
+      "baseline_distinct_pairs": 149,
+      "gated_metric_events": 43,
+      "gated_metric_mode_events": 3,
+      "metric_adopted_at_frame": 300
+    },
+    {
+      "clip": "yongedundas",
+      "detector": "yolov8s",
+      "frames": 1414,
+      "track_rows": 22668,
+      "baseline_events": 241,
+      "baseline_distinct_pairs": 229,
+      "gated_metric_events": 67,
+      "gated_metric_mode_events": 7,
+      "metric_adopted_at_frame": 300
+    },
+    {
+      "clip": "chiangmai",
+      "detector": "yolov8n",
+      "frames": 364,
+      "track_rows": 2985,
+      "baseline_events": 28,
+      "baseline_distinct_pairs": 26,
+      "gated_metric_events": 20,
+      "gated_metric_mode_events": 1,
+      "metric_adopted_at_frame": 300
+    },
+    {
+      "clip": "chiangmai",
+      "detector": "yolov8s",
+      "frames": 364,
+      "track_rows": 3647,
+      "baseline_events": 39,
+      "baseline_distinct_pairs": 34,
+      "gated_metric_events": 28,
+      "gated_metric_mode_events": 2,
+      "metric_adopted_at_frame": 300
+    },
+    {
+      "clip": "shibuya",
+      "detector": "yolov8n",
+      "frames": 2250,
+      "track_rows": 8224,
+      "baseline_events": 0,
+      "baseline_distinct_pairs": 0,
+      "gated_metric_events": 0,
+      "gated_metric_mode_events": 0,
+      "metric_adopted_at_frame": 1700
+    },
+    {
+      "clip": "shibuya",
+      "detector": "yolov8s",
+      "frames": 2250,
+      "track_rows": 16644,
+      "baseline_events": 6,
+      "baseline_distinct_pairs": 6,
+      "gated_metric_events": 5,
+      "gated_metric_mode_events": 0,
+      "metric_adopted_at_frame": 1700
+    },
+    {
+      "clip": "gangtok",
+      "detector": "yolov8n",
+      "frames": 1132,
+      "track_rows": 4411,
+      "baseline_events": 44,
+      "baseline_distinct_pairs": 42,
+      "gated_metric_events": 36,
+      "gated_metric_mode_events": 0,
+      "metric_adopted_at_frame": null
+    },
+    {
+      "clip": "gangtok",
+      "detector": "yolov8s",
+      "frames": 1132,
+      "track_rows": 5536,
+      "baseline_events": 91,
+      "baseline_distinct_pairs": 89,
+      "gated_metric_events": 77,
+      "gated_metric_mode_events": 0,
+      "metric_adopted_at_frame": null
+    }
+  ],
+  "comparison": {
+    "yongedundas": {
+      "yolov8n_baseline_events": 155,
+      "yolov8s_baseline_events": 241,
+      "baseline_event_ratio": 1.555,
+      "yolov8n_track_rows": 19640,
+      "yolov8s_track_rows": 22668,
+      "track_row_ratio": 1.154
+    },
+    "chiangmai": {
+      "yolov8n_baseline_events": 28,
+      "yolov8s_baseline_events": 39,
+      "baseline_event_ratio": 1.393,
+      "yolov8n_track_rows": 2985,
+      "yolov8s_track_rows": 3647,
+      "track_row_ratio": 1.222
+    },
+    "shibuya": {
+      "yolov8n_baseline_events": 0,
+      "yolov8s_baseline_events": 6,
+      "baseline_event_ratio": null,
+      "yolov8n_track_rows": 8224,
+      "yolov8s_track_rows": 16644,
+      "track_row_ratio": 2.024
+    },
+    "gangtok": {
+      "yolov8n_baseline_events": 44,
+      "yolov8s_baseline_events": 91,
+      "baseline_event_ratio": 2.068,
+      "yolov8n_track_rows": 4411,
+      "yolov8s_track_rows": 5536,
+      "track_row_ratio": 1.255
+    }
+  }
+}

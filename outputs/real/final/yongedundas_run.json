@@ -1,0 +1,33 @@
+{
+ "source": "data/yongedundas.mp4",
+ "frames": 1414,
+ "events": 49,
+ "stop_reason": "end of file",
+ "fps": 25.0,
+ "frame_size": [
+  1280,
+  720
+ ],
+ "config": "config.evaluated.yaml",
+ "rejections": {
+  "vehicle_stationary": 23031,
+  "too_far": 24418,
+  "separating": 73,
+  "not_approaching": 109,
+  "cooldown": 87,
+  "ttc_above_threshold": 65
+ },
+ "calibration": {
+  "solved": true,
+  "horizon_y": 366.49761701255375,
+  "camera_height_m": 1.72,
+  "focal_px": 679.2,
+  "focal_source": "walking-speed",
+  "people": 58,
+  "samples": 95,
+  "r2": 0.996,
+  "confidence": "high",
+  "frame": 200
+ },
+ "diagnostics": {}
+}
